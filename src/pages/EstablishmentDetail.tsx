@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ArrowLeft, ClipboardList, ExternalLink, Eye, History, Pencil, Trash2 } from 'lucide-react';
+import { ArrowLeft, ChevronRight, ClipboardList, ClipboardPlus, ExternalLink, Eye, History, Pencil, Trash2 } from 'lucide-react';
 import { Button, Card, LinkButton, PageTitle } from '../components/ui';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { StatusBadge } from '../components/StatusBadge';
@@ -61,6 +61,7 @@ export function EstablishmentDetail({ id }: { id: string }) {
   const history = [
     ...interviews.map((i) => ({
       key: i.id,
+      href: paths.interviewDetail(i.id) as string | undefined,
       at: i.updatedAt,
       icon: ClipboardList,
       title: `${INSTRUMENT_LABEL[i.instrument]} · ${i.code}`,
@@ -68,6 +69,7 @@ export function EstablishmentDetail({ id }: { id: string }) {
     })),
     ...observations.map((o) => ({
       key: o.id,
+      href: undefined as string | undefined,
       at: o.observedAt,
       icon: Eye,
       title: `Observación · ${o.category}`,
@@ -136,21 +138,38 @@ export function EstablishmentDetail({ id }: { id: string }) {
         <h2 className="flex items-center gap-2 text-xl font-bold">
           <History aria-hidden className="size-6" /> Historial de investigación
         </h2>
+        <LinkButton href={paths.interviewNew(id)} icon={ClipboardPlus} block>
+          Nueva entrevista
+        </LinkButton>
         {history.length === 0 ? (
           <p className="text-muted">Todavía no hay entrevistas ni observaciones de este establecimiento.</p>
         ) : (
           <ul className="flex flex-col">
-            {history.map((h) => (
-              <li key={h.key} className="flex gap-3 border-b border-line-soft py-3 last:border-0">
-                <h.icon aria-hidden className="mt-0.5 size-5 shrink-0 text-brand-700" />
-                <div className="min-w-0">
-                  <p className="font-semibold">{h.title}</p>
-                  <p className="text-sm text-muted">
-                    {formatDateTime(h.at)} · {h.detail}
-                  </p>
-                </div>
-              </li>
-            ))}
+            {history.map((h) => {
+              const body = (
+                <>
+                  <h.icon aria-hidden className="mt-0.5 size-5 shrink-0 text-brand-700" />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold text-ink">{h.title}</p>
+                    <p className="text-sm text-muted">
+                      {formatDateTime(h.at)} · {h.detail}
+                    </p>
+                  </div>
+                  {h.href && <ChevronRight aria-hidden className="size-5 shrink-0 self-center text-muted" />}
+                </>
+              );
+              return (
+                <li key={h.key} className="border-b border-line-soft last:border-0">
+                  {h.href ? (
+                    <a href={`#${h.href}`} className="flex min-h-12 gap-3 py-3 no-underline hover:bg-brand-50">
+                      {body}
+                    </a>
+                  ) : (
+                    <div className="flex gap-3 py-3">{body}</div>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         )}
       </Card>

@@ -152,7 +152,7 @@ Duración estimada con las reglas aplicadas: 45–60 preguntas visibles, casi to
 | id | Pregunta | Tipo / regla |
 |---|---|---|
 | c0.1\* / c0.2\* | Perfil (Recepcionista · Operario · +Otro) / Consentimiento | igual que en B |
-| c1\* | ¿Cómo recibe y registra una reserva nueva? | múltiple canales (b2.2) + múltiple REGISTRO |
+| c1a\* / c1b\* | ¿Por dónde recibe las reservas nuevas? / ¿Dónde las registra? | múltiple canales (b2.2) / múltiple REGISTRO |
 | c2 | ¿Cómo consulta las habitaciones disponibles? | única: DISPON |
 | c3 | ¿Cómo registra un check-in? | única: Cuaderno o libro de registro · Excel · Software · Ficha impresa · +Otro |
 | c4 | ¿Qué información pide al huésped? | múltiple: Nombre · Documento de identidad · Teléfono · Procedencia · Placa del vehículo · +Otro *(solo qué se pide; nunca el dato)* |
@@ -163,7 +163,8 @@ Duración estimada con las reglas aplicadas: 45–60 preguntas visibles, casi to
 | c9 | ¿Cómo hace la entrega de turno? | única (b6.2) + "No hay cambio de turno" |
 | c10\* | ¿Qué tareas le cuestan más? | múltiple: Tomar reservas · Ver disponibilidad · Check-in · Cobros y saldos · Consumos · Cambios de habitación · Coordinar limpieza · Entrega de turno · Cuadre de caja · Ninguna · +Otro · +nota |
 | c11 | ¿Qué errores ocurren con más frecuencia? | múltiple: Doble reserva · Reserva no anotada · Cobro olvidado · Error de vuelto o de caja · Habitación sucia asignada · Datos del huésped incompletos · Ninguno · +Otro · +nota |
-| c12 | ¿Qué información le gustaría tener a la mano? | múltiple (b7.2) + largo |
+| c12 | ¿Qué información le gustaría tener a la mano? | múltiple (b7.2) |
+| c12b | ¿Algo más que le ayudaría en su trabajo diario? | largo |
 
 Duración estimada ≈ 10 min.
 

@@ -1,7 +1,8 @@
+import type { CSSProperties } from 'react';
 import { AlertTriangle, Check, type LucideIcon } from 'lucide-react';
 
 export interface SectionTab {
-  /** Nombre corto visible desde 640 px. */
+  /** Nombre corto: visible desde 640 px, o siempre si hay 4 pestañas o menos. */
   short: string;
   /** Nombre completo (tooltip, nombre accesible y encabezado). */
   title: string;
@@ -25,7 +26,11 @@ interface Props {
 export function SectionTabs({ tabs, current, onSelect }: Props) {
   return (
     <nav aria-label="Secciones del formulario" className="mb-4">
-      <ol className="grid grid-cols-6 gap-1.5 sm:gap-2">
+      {/* Hasta 6 pestañas en una fila; con más (instrumento B: 9) dos filas en teléfono y tablet. */}
+      <ol
+        className="grid grid-cols-[repeat(var(--cols),minmax(0,1fr))] gap-x-1.5 gap-y-3 sm:gap-x-2 lg:grid-cols-[repeat(var(--cols-lg),minmax(0,1fr))]"
+        style={{ '--cols': tabs.length <= 6 ? tabs.length : Math.ceil(tabs.length / 2), '--cols-lg': tabs.length } as CSSProperties}
+      >
         {tabs.map((t, i) => {
           const active = i === current;
           const complete = t.answered === t.total;
@@ -45,7 +50,7 @@ export function SectionTabs({ tabs, current, onSelect }: Props) {
                   ${active ? 'bg-brand-700 text-white' : 'bg-white text-ink hover:bg-brand-50 active:bg-brand-100'}`}
               >
                 <t.icon aria-hidden className="size-6" strokeWidth={2.25} />
-                <span aria-hidden className="hidden max-w-full truncate text-xs font-semibold sm:block md:text-sm">
+                <span aria-hidden className={`${tabs.length <= 4 ? 'block' : 'hidden sm:block'} max-w-full truncate text-xs font-semibold md:text-sm`}>
                   {t.short}
                 </span>
                 {/* Avance de la sección */}

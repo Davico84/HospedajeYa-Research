@@ -9,7 +9,7 @@ import { UpdatePrompt } from './UpdatePrompt';
 const NAV: { href: string; label: string; icon: LucideIcon; match: Route['name'][] }[] = [
   { href: paths.home, label: 'Inicio', icon: Home, match: ['home'] },
   { href: paths.establishments, label: 'Locales', icon: Hotel, match: ['establishments', 'establishmentNew', 'establishmentDetail', 'establishmentEdit'] },
-  { href: paths.interviews, label: 'Entrevistas', icon: ClipboardList, match: ['interviews'] },
+  { href: paths.interviews, label: 'Entrevistas', icon: ClipboardList, match: ['interviews', 'interviewNew', 'interviewDetail', 'interviewEdit'] },
   { href: paths.results, label: 'Resultados', icon: BarChart3, match: ['results'] },
   { href: paths.backup, label: 'Respaldo', icon: DatabaseBackup, match: ['backup'] },
 ];

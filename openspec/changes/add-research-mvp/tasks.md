@@ -13,10 +13,10 @@
 - [x] 1.3 Respaldo y restauración JSON (protege los datos desde el primer día)
 
 ## 2. Motor de entrevistas + Instrumento C
-- [ ] 2.1 Tipos de catálogo, `QuestionRenderer` por tipo, reglas `showIf`, progreso por bloque
-- [ ] 2.2 Flujo establecimiento → perfil → instrumento → consentimiento; borrador directo en IndexedDB
-- [ ] 2.3 Completar (valida obligatorias visibles, limpia respuestas ocultas), editar, continuar borrador
-- [ ] 2.4 Instrumento C completo (corto: valida el motor antes de B)
+- [x] 2.1 Tipos de catálogo, `QuestionRenderer` por tipo, reglas `showIf`, progreso por bloque
+- [x] 2.2 Flujo establecimiento → perfil → instrumento → consentimiento; borrador directo en IndexedDB
+- [x] 2.3 Completar (valida obligatorias visibles, limpia respuestas ocultas), editar, continuar borrador
+- [x] 2.4 Instrumento C completo (corto: valida el motor antes de B)
 
 ## 3. Instrumento B
 - [ ] 3.1 Bloques 1–9 con reglas; B9 siempre al final; datos de la ficha en solo lectura
