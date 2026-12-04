@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { FileJson, HardDrive, Upload } from 'lucide-react';
+import { FileArchive, FileJson, FileSpreadsheet, HardDrive, Upload } from 'lucide-react';
 import { Button, Card, PageTitle } from '../components/ui';
 import { ChoiceField } from '../components/fields';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -18,6 +18,7 @@ import {
   type ImportMode,
   type Kind,
 } from '../services/backupService';
+import { exportCsv, exportCsvZip, type CsvFileId, type CsvSeparator } from '../services/csvService';
 import { getStorageStatus, requestPersistentStorage, type StorageStatus } from '../services/storageService';
 import { getLastBackup, markBackupDone } from '../utils/backupReminder';
 import { formatDateTime } from '../utils/format';
@@ -25,6 +26,23 @@ import { formatDateTime } from '../utils/format';
 const mb = (b?: number) => (b === undefined ? '?' : `${(b / 1024 / 1024).toFixed(1)} MB`);
 const KINDS: Kind[] = ['establishments', 'interviews', 'observations'];
 const count = (kind: Kind, n: number) => `${n} ${KIND_LABEL[kind][n === 1 ? 0 : 1]}`;
+const SEP_KEY = 'hospedaya:csvSep';
+const CODES_KEY = 'hospedaya:csvCodes';
+const SEP_OPTIONS = [
+  { value: ';', label: 'Punto y coma ( ; )' },
+  { value: ',', label: 'Coma ( , )' },
+];
+const NAME_OPTIONS = [
+  { value: 'nombres', label: 'Con nombres' },
+  { value: 'codigos', label: 'Solo códigos' },
+];
+const CSV_FILES: { id: CsvFileId; label: string }[] = [
+  { id: 'establecimientos', label: 'Establecimientos' },
+  { id: 'entrevistas-B', label: 'Entrevistas B' },
+  { id: 'entrevistas-C', label: 'Entrevistas C' },
+  { id: 'observaciones', label: 'Observaciones' },
+  { id: 'respuestas-abiertas', label: 'Respuestas abiertas' },
+];
 
 export function Backup() {
   const toast = useToast();
@@ -32,7 +50,11 @@ export function Backup() {
     establishments: await db.establishments.count(),
     interviews: await db.interviews.count(),
     observations: await db.observations.count(),
+    B: await db.interviews.where('instrument').equals('B').count(),
+    C: await db.interviews.where('instrument').equals('C').count(),
   }));
+  const [sep, setSep] = useState<CsvSeparator>(() => (localStorage.getItem(SEP_KEY) === ',' ? ',' : ';'));
+  const [codesOnly, setCodesOnly] = useState(() => localStorage.getItem(CODES_KEY) === '1');
   const fileInput = useRef<HTMLInputElement>(null);
   const analysisBox = useRef<HTMLDivElement>(null);
   const [storage, setStorage] = useState<StorageStatus>();
@@ -70,6 +92,24 @@ export function Backup() {
       setLastBackup(getLastBackup());
       toast(`Respaldo descargado: ${count('establishments', b.establishments.length)}, ${count('interviews', b.interviews.length)}`);
     });
+
+  const csvOptions = () => {
+    localStorage.setItem(SEP_KEY, sep);
+    localStorage.setItem(CODES_KEY, codesOnly ? '1' : '0');
+    return { sep, codesOnly };
+  };
+  const onCsvZip = () =>
+    run(async () => {
+      await exportCsvZip(csvOptions());
+      toast('ZIP con los 5 CSV descargado');
+    });
+  const onCsv = (id: CsvFileId) =>
+    run(async () => {
+      const f = await exportCsv(id, csvOptions());
+      toast(`CSV descargado (${f.rows} ${f.rows === 1 ? 'fila' : 'filas'})`);
+    });
+  const fileCount = (id: CsvFileId) =>
+    totals && { establecimientos: totals.establishments, 'entrevistas-B': totals.B, 'entrevistas-C': totals.C, observaciones: totals.observations }[id as string];
 
   const onFile = (file: File | undefined) =>
     run(async () => {
@@ -120,7 +160,42 @@ export function Backup() {
         <p className="-mt-2 text-sm text-muted">
           Contiene todo y sirve para recuperar los datos o juntarlos desde varios equipos. Guárdalo fuera del dispositivo (correo, Drive, USB).
         </p>
-        <p className="text-sm text-muted">La exportación a CSV para Excel llega en un próximo incremento.</p>
+      </Card>
+
+      <Card className="flex flex-col gap-4">
+        <h2 className="text-xl font-bold">Exportar a Excel (CSV)</h2>
+        <p>Una fila por registro y una columna por pregunta, en el orden del cuestionario. Incluye borradores (columna «Estado»).</p>
+        <ChoiceField
+          label="Identificación del establecimiento"
+          hint="«Solo códigos» quita nombre, dirección y GPS: úsalo para informes o para compartir los datos."
+          options={NAME_OPTIONS}
+          value={codesOnly ? 'codigos' : 'nombres'}
+          onChange={(v) => v && setCodesOnly(v === 'codigos')}
+        />
+        <ChoiceField
+          label="Separador"
+          hint="Si Excel muestra todo en una sola columna, exporta con el otro separador."
+          options={SEP_OPTIONS}
+          value={sep}
+          onChange={(v) => v && setSep(v as CsvSeparator)}
+        />
+        <Button icon={FileArchive} block large onClick={() => void onCsvZip()} disabled={busy || empty}>
+          Descargar los 5 CSV (ZIP)
+        </Button>
+        <div className="flex flex-col gap-2">
+          <p className="font-semibold">O un archivo a la vez:</p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {CSV_FILES.map((f) => {
+              const n = fileCount(f.id);
+              return (
+                <Button key={f.id} variant="secondary" icon={FileSpreadsheet} block onClick={() => void onCsv(f.id)} disabled={busy || empty}>
+                  {f.label}
+                  {n !== undefined ? ` (${n})` : ''}
+                </Button>
+              );
+            })}
+          </div>
+        </div>
       </Card>
 
       <Card className="flex flex-col gap-4">
