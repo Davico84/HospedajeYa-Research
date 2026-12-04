@@ -41,6 +41,9 @@ La instalación, el modo offline y el GPS **requieren HTTPS** (la URL de Pages).
 2. Menú ⋮ → **Instalar aplicación**.
 3. En **Respaldo** verifica "Persistente: Sí"; si no, pulsa "Solicitar almacenamiento persistente".
 
+Para la validación final en el celular (criterios de aceptación 1–12, en modo avión) sigue
+[docs/validacion-celular.md](docs/validacion-celular.md).
+
 ## Limitaciones del almacenamiento local
 
 - Los datos existen **solo en ese dispositivo y ese navegador**. No hay nube ni sincronización.
