@@ -1,18 +1,22 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { AlertTriangle, ClipboardList, DatabaseBackup, Eye, FileClock, Hotel, Plus } from 'lucide-react';
+import { AlertTriangle, ClipboardList, DatabaseBackup, Eye, FileClock, Hotel, MapPinCheck, Play, Plus } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Card, LinkButton, PageTitle } from '../components/ui';
 import { LocalDataNotice } from '../components/LocalDataNotice';
 import { db } from '../db/database';
 import { paths } from '../hooks/useHashRoute';
+import { StatusBadge } from '../components/StatusBadge';
+import { ROLE_OPTIONS } from '../catalog';
+import { STATUS_OPTIONS } from '../catalog/establishment';
+import type { Interview } from '../types/models';
 import { getLastBackup } from '../utils/backupReminder';
 import { formatDateTime } from '../utils/format';
 
 function Stat({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: number | undefined }) {
   return (
-    <Card className="flex items-center gap-3">
-      <Icon aria-hidden className="size-8 shrink-0 text-brand-700" />
-      <div>
+    <Card className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+      <Icon aria-hidden className="size-7 shrink-0 text-brand-700 sm:size-8" />
+      <div className="min-w-0">
         <p className="text-3xl font-bold tabular-nums">{value ?? '…'}</p>
         <p className="text-muted">{label}</p>
       </div>
@@ -22,13 +26,29 @@ function Stat({ icon: Icon, label, value }: { icon: LucideIcon; label: string; v
 
 export function Home() {
   const data = useLiveQuery(async () => {
-    const latest = await db.establishments.orderBy('updatedAt').last();
+    const [establishments, interviews, observations] = await Promise.all([
+      db.establishments.toArray(),
+      db.interviews.toArray(),
+      db.observations.count(),
+    ]);
+    const done = interviews.filter((i) => i.status === 'completa');
+    const drafts = interviews.filter((i) => i.status === 'borrador').sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    const withComplete = new Set(done.map((i) => i.establishmentId));
+    const names = new Map(establishments.map((e) => [e.id, e.name]));
+    const latest = establishments.reduce<string | undefined>((m, e) => (!m || e.updatedAt > m ? e.updatedAt : m), undefined);
     return {
-      establishments: await db.establishments.count(),
-      completed: await db.interviews.where('status').equals('completa').count(),
-      drafts: await db.interviews.where('status').equals('borrador').count(),
-      observations: await db.observations.count(),
-      lastChange: latest?.updatedAt,
+      establishments: establishments.length,
+      completed: done.length,
+      drafts: drafts.length,
+      observations,
+      // Visitados que todavía no tienen ninguna entrevista completa (design.md, inconsistencia 7).
+      visitedPending: establishments.filter((e) => e.status === 'visitado' && !withComplete.has(e.id)).length,
+      byStatus: STATUS_OPTIONS.map((o) => ({ status: o.value, count: establishments.filter((e) => e.status === o.value).length })),
+      byRole: ROLE_OPTIONS.map((o) => ({ label: o.label, count: done.filter((i) => i.respondentRole === o.value).length })),
+      byInstrument: { B: done.filter((i) => i.instrument === 'B').length, C: done.filter((i) => i.instrument === 'C').length },
+      lastDraft: drafts[0] as Interview | undefined,
+      lastDraftName: drafts[0] ? names.get(drafts[0].establishmentId) : undefined,
+      lastChange: latest,
     };
   });
   const lastBackup = getLastBackup();
@@ -53,12 +73,50 @@ export function Home() {
         </div>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      {data?.lastDraft && (
+        <LinkButton href={paths.interviewEdit(data.lastDraft.id)} variant="secondary" icon={Play} block>
+          Continuar borrador {data.lastDraft.code}
+          {data.lastDraftName ? ` · ${data.lastDraftName}` : ''}
+        </LinkButton>
+      )}
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         <Stat icon={Hotel} label="Establecimientos registrados" value={data?.establishments} />
+        <Stat icon={MapPinCheck} label="Visitados sin entrevista completa" value={data?.visitedPending} />
         <Stat icon={ClipboardList} label="Entrevistas completas" value={data?.completed} />
         <Stat icon={FileClock} label="Entrevistas en borrador" value={data?.drafts} />
         <Stat icon={Eye} label="Observaciones de campo" value={data?.observations} />
       </div>
+
+      {data && data.establishments > 0 && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Card className="flex flex-col gap-2">
+            <h2 className="text-lg font-bold">Establecimientos por estado</h2>
+            <ul className="flex flex-col">
+              {data.byStatus.map((s) => (
+                <li key={s.status} className="flex min-h-11 items-center justify-between gap-3 border-b border-line-soft last:border-0">
+                  <StatusBadge status={s.status} />
+                  <span className="text-lg font-bold tabular-nums">{s.count}</span>
+                </li>
+              ))}
+            </ul>
+          </Card>
+          <Card className="flex flex-col gap-2">
+            <h2 className="text-lg font-bold">Entrevistas completas por perfil</h2>
+            <ul className="flex flex-col">
+              {data.byRole.map((r) => (
+                <li key={r.label} className="flex min-h-11 items-center justify-between gap-3 border-b border-line-soft last:border-0">
+                  <span>{r.label}</span>
+                  <span className="text-lg font-bold tabular-nums">{r.count}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="text-sm text-muted">
+              Instrumento B: {data.byInstrument.B} · Instrumento C: {data.byInstrument.C}
+            </p>
+          </Card>
+        </div>
+      )}
 
       <LinkButton href={paths.establishmentNew} icon={Plus} large block>
         Nuevo establecimiento
