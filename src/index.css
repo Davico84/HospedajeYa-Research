@@ -1,0 +1,57 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-brand-50: #ecf6f5;
+  --color-brand-100: #cfe8e5;
+  --color-brand-600: #126f69;
+  --color-brand-700: #0b5752;
+  --color-brand-800: #083f3b;
+  --color-ink: #0b1620;
+  --color-muted: #3d4b57;
+  /* Fondo de la app y superficies: las tarjetas blancas se separan del fondo. */
+  --color-surface: #f3f6f9;
+  /* Bordes de controles (inputs, opciones): contraste >= 3:1 sobre blanco (WCAG 1.4.11). */
+  --color-line: #6b7c8a;
+  /* Bordes decorativos y separadores. */
+  --color-line-soft: #c9d3dc;
+  /* Estados semánticos. */
+  --color-danger: #991b1b;
+  --color-danger-soft: #fef2f2;
+  --color-success: #166534;
+  --color-warning: #b45309;
+  --color-warning-soft: #fffbeb;
+  --color-highlight: #fcd34d;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+}
+
+@layer base {
+  html {
+    font-size: 18px;
+    -webkit-tap-highlight-color: transparent;
+    color-scheme: light;
+  }
+  body {
+    @apply bg-surface text-ink antialiased;
+  }
+  button,
+  [role='button'],
+  a[href],
+  summary,
+  select,
+  input[type='date'] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 3px solid #f5b400;
+    outline-offset: 2px;
+  }
+  dialog::backdrop {
+    background: rgb(11 22 32 / 0.6);
+  }
+  input[type='number']::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+  }
+}

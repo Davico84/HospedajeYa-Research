@@ -1,0 +1,45 @@
+import { Layout } from './components/Layout';
+import { ToastProvider } from './components/Toast';
+import { Card, LinkButton } from './components/ui';
+import { paths, useHashRoute } from './hooks/useHashRoute';
+import { Backup } from './pages/Backup';
+import { Establishments } from './pages/Establishments';
+import { Home } from './pages/Home';
+import { Interviews } from './pages/Interviews';
+import { Results } from './pages/Results';
+
+export default function App() {
+  const route = useHashRoute();
+
+  let page;
+  switch (route.name) {
+    case 'home':
+      page = <Home />;
+      break;
+    case 'establishments':
+      page = <Establishments />;
+      break;
+    case 'interviews':
+      page = <Interviews />;
+      break;
+    case 'results':
+      page = <Results />;
+      break;
+    case 'backup':
+      page = <Backup />;
+      break;
+    default:
+      page = (
+        <Card>
+          <p className="mb-4 text-lg font-semibold">Página no encontrada.</p>
+          <LinkButton href={paths.home}>Ir al inicio</LinkButton>
+        </Card>
+      );
+  }
+
+  return (
+    <ToastProvider>
+      <Layout route={route}>{page}</Layout>
+    </ToastProvider>
+  );
+}
