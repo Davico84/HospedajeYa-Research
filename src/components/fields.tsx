@@ -239,6 +239,78 @@ export function MultiChoiceField({
   );
 }
 
+/** Meses del año (1..12) como casillas compactas: 4 columnas en teléfono, 6 desde 640 px. */
+export function MonthsField({
+  label,
+  hint,
+  months,
+  value,
+  onToggle,
+}: {
+  label: string;
+  hint?: string;
+  months: string[];
+  value: number[];
+  onToggle: (month: number) => void;
+}) {
+  return (
+    <Group label={label} hint={hint} role="group">
+      <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
+        {months.map((m, i) => {
+          const selected = value.includes(i + 1);
+          return (
+            <button
+              key={m}
+              type="button"
+              role="checkbox"
+              aria-checked={selected}
+              onClick={() => onToggle(i + 1)}
+              className={`${chipClass(selected)} justify-center`}
+            >
+              {m}
+            </button>
+          );
+        })}
+      </div>
+    </Group>
+  );
+}
+
+/** Lista desplegable nativa para filtros: compacta, y Android muestra las opciones completas al abrirla. */
+export function SelectField({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: Option[];
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  const inputId = useId();
+  return (
+    <div className="flex min-w-0 flex-col gap-1">
+      <label htmlFor={inputId} className="text-sm font-semibold text-ink">
+        {label}
+      </label>
+      <select
+        id={inputId}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className={`min-h-12 w-full min-w-0 cursor-pointer truncate rounded-xl border-2 bg-white px-2 py-2 text-base text-ink
+          ${value ? 'border-brand-700 font-semibold' : 'border-line'} focus:border-brand-700`}
+      >
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
 const YES_NO: Option[] = [
   { value: 'si', label: 'Sí' },
   { value: 'no', label: 'No' },
