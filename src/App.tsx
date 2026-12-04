@@ -3,6 +3,8 @@ import { ToastProvider } from './components/Toast';
 import { Card, LinkButton } from './components/ui';
 import { paths, useHashRoute } from './hooks/useHashRoute';
 import { Backup } from './pages/Backup';
+import { EstablishmentDetail } from './pages/EstablishmentDetail';
+import { EstablishmentForm } from './pages/EstablishmentForm';
 import { Establishments } from './pages/Establishments';
 import { Home } from './pages/Home';
 import { Interviews } from './pages/Interviews';
@@ -18,6 +20,15 @@ export default function App() {
       break;
     case 'establishments':
       page = <Establishments />;
+      break;
+    case 'establishmentNew':
+      page = <EstablishmentForm key="new" />;
+      break;
+    case 'establishmentEdit':
+      page = <EstablishmentForm key={`edit-${route.id}`} id={route.id} />;
+      break;
+    case 'establishmentDetail':
+      page = <EstablishmentDetail id={route.id} />;
       break;
     case 'interviews':
       page = <Interviews />;

@@ -8,9 +8,9 @@
 - [ ] 0.5 Criterio: instalable y offline en celular desde Pages, con pantallas vacías
 
 ## 1. Establecimientos (Instrumento A) + respaldo mínimo
-- [ ] 1.1 Ficha A con autoguardado de borrador, código EST-nnn, estado, GPS opcional
-- [ ] 1.2 Lista con búsqueda y filtros; detalle con historial; eliminar con conteo de dependientes
-- [ ] 1.3 Respaldo y restauración JSON (protege los datos desde el primer día)
+- [x] 1.1 Ficha A con autoguardado de borrador, código EST-nnn, estado, GPS opcional
+- [x] 1.2 Lista con búsqueda y filtros; detalle con historial; eliminar con conteo de dependientes
+- [x] 1.3 Respaldo y restauración JSON (protege los datos desde el primer día)
 
 ## 2. Motor de entrevistas + Instrumento C
 - [ ] 2.1 Tipos de catálogo, `QuestionRenderer` por tipo, reglas `showIf`, progreso por bloque

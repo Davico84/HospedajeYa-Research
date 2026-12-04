@@ -7,6 +7,6 @@ Entregables del proyecto en formato [OpenSpec](https://github.com/Fission-AI/Ope
 - `specs/`: verdad actual; se llena al archivar un cambio terminado.
 
 Cambios activos:
-- `add-research-mvp`: propuesta aprobada (2026-12-04). Incremento 0 (base técnica) implementado;
-  pendiente 0.5 (instalación offline en celular desde Pages). Incluye `catalog.md` con todas las
+- `add-research-mvp`: propuesta aprobada (2026-12-04). Incrementos 0 y 1 implementados (base, establecimientos,
+  respaldo JSON); pendiente 0.5 (instalación offline en celular desde Pages). Incluye `catalog.md` con todas las
   preguntas y reglas condicionales.

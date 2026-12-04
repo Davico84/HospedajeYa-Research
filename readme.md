@@ -5,7 +5,7 @@ La Florida–Ático (Caravelí, Arequipa). Registra establecimientos, entrevista
 administradores, recepcionistas) y observaciones de campo. Funciona sin internet y guarda los datos
 solo en el dispositivo (IndexedDB). Herramienta interna de investigación; no es el producto HospedaYa.
 
-Estado: base técnica (incremento 0). El plan completo está en
+Estado: incremento 1 (establecimientos y respaldo JSON). El plan completo está en
 `openspec/changes/add-research-mvp/` (propuesta, diseño, catálogo de preguntas e incrementos).
 
 ## Requisitos
@@ -44,8 +44,17 @@ La instalación, el modo offline y el GPS **requieren HTTPS** (la URL de Pages).
 
 - Los datos existen **solo en ese dispositivo y ese navegador**. No hay nube ni sincronización.
 - Se pierden si se borran los datos de Chrome, se desinstala la app o se restablece el equipo. El
-  respaldo JSON (próximo incremento) será la única protección: descárgalo al final de cada jornada.
+  respaldo JSON es la única protección: descárgalo al final de cada jornada.
 - La fecha de registro es la del reloj del dispositivo.
+
+## Respaldar y recuperar
+
+- **Respaldar**: Respaldo → **Descargar respaldo JSON** (establecimientos, entrevistas y observaciones).
+  Cópialo fuera del celular (correo, Drive, USB). Inicio avisa cuando hay cambios sin respaldar.
+- **Recuperar o juntar equipos**: Respaldo → **Elegir archivo de respaldo** → revisa el resumen →
+  **Importar** → confirma. Los registros se identifican por UUID: reimportar no duplica. Se omiten los
+  registros inválidos y las entrevistas u observaciones sin establecimiento. Si otro equipo usó el mismo
+  código (EST-001), se reasigna uno libre.
 
 ## Privacidad
 
@@ -58,9 +67,10 @@ huéspedes. Las observaciones son solo texto, sin fotos.
 src/
   components/   UI reutilizable (botones, campos, diálogo, toast, layout, GPS, pestañas)
   pages/        Inicio, Establecimientos, Entrevistas, Resultados, Respaldo
-  db/           database.ts (Dexie: establishments, interviews, observations, drafts)
-  hooks/        enrutado por hash, estado de red
-  services/     storageService
+  catalog/      opciones de la ficha (y luego, el catálogo de preguntas)
+  db/           database.ts (Dexie) y repositorios
+  hooks/        enrutado por hash, autoguardado de borradores, estado de red
+  services/     backupService (respaldo JSON), storageService
   types/        models.ts (modelo de datos)
   utils/        formato, GPS, UUID, descarga
 openspec/       especificación y entregables en formato OpenSpec
