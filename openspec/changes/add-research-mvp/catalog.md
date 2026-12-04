@@ -22,6 +22,9 @@ Listas reutilizables:
 | a6 | Tipos de habitaciones | múltiple: Simple · Doble · Triple · Matrimonial · Familiar · +Otra |
 | a7 | N.º aproximado de trabajadores | número |
 | a8 | ¿Recepción permanente? | única: Sí, 24 h · Solo de día · No · No se pudo saber |
+| a8b | ¿Tiene cochera? | única: No · Sí, incluida en el precio · Sí, con cobro aparte · No se pudo saber *(agregada 2026-12-04)* |
+| a8c | Espacios de cochera (aprox.) | número — `si: a8b ∈ {incluida, con cobro}` |
+| a8d | ¿Por dónde aceptan reservas? | múltiple: Llamada · WhatsApp · Presencial · Booking/Airbnb · Facebook · No se pudo saber (exclusiva) *(agregada 2026-12-04)* |
 | a9 | Herramientas de administración | múltiple: Cuaderno · Excel · WhatsApp · Software especializado (cuál) · +Otro · No se pudo saber |
 | a10 | Meses de mayor demanda | meses (Ene–Dic) + nota (fiestas, eventos) |
 | a11\* | Estado de la investigación | única: Identificado · Visitado · No desea participar · Cerrado |
@@ -38,7 +41,7 @@ Listas reutilizables:
 ### Bloque 1. Contexto
 | id | Pregunta | Tipo |
 |---|---|---|
-| b1.0 | Habitaciones, trabajadores, meses de demanda | info (de la ficha, con enlace para corregir) |
+| b1.0 | Habitaciones, trabajadores, meses de demanda | resumen de la ficha en solo lectura, con enlace para corregirla (no cuenta como pregunta) |
 | b1.1\* | ¿Quién administra las reservas? | múltiple: PERSONAS |
 | b1.2 | ¿Quién hace check-in y check-out? | múltiple: PERSONAS |
 | b1.3 | ¿Cómo cambia la ocupación durante el año? | única: Estable · Varía poco · Varía mucho por temporada · No sabe |
@@ -134,12 +137,14 @@ Listas reutilizables:
 | b8.8 | ¿Cuánto tiempo podría dedicar a aprenderlo? | única: Menos de 1 hora · 1–3 horas · Un día · Varios días · No tendría tiempo |
 
 ### Bloque 9. Validación comercial (siempre al final)
+
+La pestaña se habilita después de recorrer los bloques 1–8 (o al retomar una entrevista con respuestas en ellos).
 | id | Pregunta | Tipo / regla |
 |---|---|---|
 | b9.1\* | Problemas que el entrevistado mencionó *(el investigador marca; no leer la lista)* | múltiple: PROBLEMAS |
 | b9.2 | Si pudiera eliminar uno, ¿cuál elegiría? | única: opciones marcadas en b9.1 — `si: b9.1 ≠ Ninguno` |
 | b9.3 | ¿Qué beneficio tendría resolverlo? | múltiple: Ahorrar tiempo · Evitar pérdidas de dinero · Más control del personal · Mejor atención · Tranquilidad · +Otro · +nota — `si: b9.2 respondida` |
-| b9.4 | ¿Paga hoy por alguna herramienta administrativa? | sí/no + texto "cuál y cuánto al mes (S/)" si Sí |
+| b9.4 / b9.4b | ¿Paga hoy por alguna herramienta administrativa? / ¿Cuál y cuánto al mes (S/)? | sí/no / texto — `si: b9.4 = Sí` |
 | b9.5 | ¿Ha evaluado contratar un software? | sí/no |
 | b9.6 | ¿Qué tendría que ofrecer una solución para justificar contratarla? | largo |
 | b9.7\* | Interés en probar una herramienta que resuelva ese problema | escala 1 (Nada) – 5 (Mucho) |
