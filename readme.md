@@ -1,0 +1,68 @@
+# HospedaYa Research
+
+Aplicación web instalable (PWA) para el estudio de mercado de hoteles y hospedajes independientes de
+La Florida–Ático (Caravelí, Arequipa). Registra establecimientos, entrevistas (propietarios,
+administradores, recepcionistas) y observaciones de campo. Funciona sin internet y guarda los datos
+solo en el dispositivo (IndexedDB). Herramienta interna de investigación; no es el producto HospedaYa.
+
+Estado: base técnica (incremento 0). El plan completo está en
+`openspec/changes/add-research-mvp/` (propuesta, diseño, catálogo de preguntas e incrementos).
+
+## Requisitos
+
+- Node.js 20.19+ (probado con Node 24) y npm.
+
+## Desarrollo
+
+```bash
+npm install
+npm run dev        # http://localhost:5173 (sin Service Worker)
+npm run build      # verifica tipos y genera dist/
+npm run preview    # sirve dist/ en http://localhost:4173, con modo offline
+```
+
+Otros comandos: `npm run typecheck`, `npm run icons` (regenera los íconos PNG de `public/`).
+
+## Publicar en GitHub Pages
+
+El workflow `.github/workflows/deploy-pages.yml` publica `dist/` en cada push a `main`
+(o a mano: Actions › Deploy GitHub Pages › Run workflow).
+
+1. Una sola vez: **Settings › Pages › Build and deployment › Source = GitHub Actions**.
+2. La app queda en `https://<usuario>.github.io/HospedajeYa-Research/`. Usa siempre esa URL: otra URL
+   crea una base de datos distinta y vacía.
+
+## Instalar en el celular (Android)
+
+La instalación, el modo offline y el GPS **requieren HTTPS** (la URL de Pages).
+
+1. Abre la URL en **Chrome** con internet y espera el aviso "Lista para usarse sin conexión".
+2. Menú ⋮ → **Instalar aplicación**.
+3. En **Respaldo** verifica "Persistente: Sí"; si no, pulsa "Solicitar almacenamiento persistente".
+
+## Limitaciones del almacenamiento local
+
+- Los datos existen **solo en ese dispositivo y ese navegador**. No hay nube ni sincronización.
+- Se pierden si se borran los datos de Chrome, se desinstala la app o se restablece el equipo. El
+  respaldo JSON (próximo incremento) será la única protección: descárgalo al final de cada jornada.
+- La fecha de registro es la del reloj del dispositivo.
+
+## Privacidad
+
+No se guardan nombres de entrevistados (solo rol y código), documentos, datos bancarios ni datos de
+huéspedes. Las observaciones son solo texto, sin fotos.
+
+## Estructura
+
+```
+src/
+  components/   UI reutilizable (botones, campos, diálogo, toast, layout, GPS, pestañas)
+  pages/        Inicio, Establecimientos, Entrevistas, Resultados, Respaldo
+  db/           database.ts (Dexie: establishments, interviews, observations, drafts)
+  hooks/        enrutado por hash, estado de red
+  services/     storageService
+  types/        models.ts (modelo de datos)
+  utils/        formato, GPS, UUID, descarga
+openspec/       especificación y entregables en formato OpenSpec
+scripts/        generate-icons.mjs
+```
