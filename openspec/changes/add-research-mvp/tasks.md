@@ -24,7 +24,7 @@
 - [ ] 3.2 Prueba piloto con un hospedaje real; ajustar el catálogo (subir `catalogVersion`)
 
 ## 4. Observaciones (Instrumento D)
-- [ ] 4.1 Formulario de una pantalla desde el detalle del establecimiento; lista en el historial
+- [x] 4.1 Formulario de una pantalla desde el detalle del establecimiento; lista en el historial
 
 ## 5. Inicio y Resultados
 - [ ] 5.1 Indicadores de avance (establecimientos, visitados, completas, borradores, por perfil, estado)

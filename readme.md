@@ -5,7 +5,7 @@ La Florida–Ático (Caravelí, Arequipa). Registra establecimientos, entrevista
 administradores, recepcionistas) y observaciones de campo. Funciona sin internet y guarda los datos
 solo en el dispositivo (IndexedDB). Herramienta interna de investigación; no es el producto HospedaYa.
 
-Estado: incremento 3 (establecimientos, respaldo JSON, entrevistas B y C). Pendiente: observaciones,
+Estado: incremento 4 (establecimientos, respaldo JSON, entrevistas B y C, observaciones de campo D). Pendiente:
 resultados y CSV. El plan completo está en
 `openspec/changes/add-research-mvp/` (propuesta, diseño, catálogo de preguntas e incrementos).
 
