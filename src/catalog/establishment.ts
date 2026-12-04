@@ -1,5 +1,5 @@
 import type { Option } from '../utils/options';
-import type { EstablishmentStatus, EstablishmentType, ReceptionMode } from '../types/models';
+import type { EstablishmentStatus, EstablishmentType, ParkingMode, ReceptionMode } from '../types/models';
 
 /** Opciones de la ficha de reconocimiento (Instrumento A, ver catalog.md). */
 
@@ -23,6 +23,23 @@ export const RECEPTION_OPTIONS: (Option & { value: ReceptionMode })[] = [
   { value: 'si_24h', label: 'Sí, 24 horas' },
   { value: 'solo_dia', label: 'Solo de día' },
   { value: 'no', label: 'No' },
+  { value: 'no_sabe', label: 'No se pudo saber' },
+];
+
+export const CHANNEL_NOT_KNOWN = 'no_sabe';
+export const BOOKING_CHANNEL_OPTIONS: Option[] = [
+  { value: 'llamada', label: 'Llamada' },
+  { value: 'whatsapp', label: 'WhatsApp' },
+  { value: 'presencial', label: 'Presencial' },
+  { value: 'ota', label: 'Booking / Airbnb' },
+  { value: 'facebook', label: 'Facebook' },
+  { value: CHANNEL_NOT_KNOWN, label: 'No se pudo saber' },
+];
+
+export const PARKING_OPTIONS: (Option & { value: ParkingMode })[] = [
+  { value: 'no', label: 'No' },
+  { value: 'incluida', label: 'Sí, incluida en el precio' },
+  { value: 'cobro', label: 'Sí, con cobro aparte' },
   { value: 'no_sabe', label: 'No se pudo saber' },
 ];
 

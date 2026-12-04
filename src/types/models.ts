@@ -14,6 +14,7 @@ export interface GeoPoint {
 export type EstablishmentType = 'hotel' | 'hostal' | 'hospedaje' | 'otro';
 export type EstablishmentStatus = 'identificado' | 'visitado' | 'no_participa' | 'cerrado';
 export type ReceptionMode = 'si_24h' | 'solo_dia' | 'no' | 'no_sabe';
+export type ParkingMode = 'no' | 'incluida' | 'cobro' | 'no_sabe';
 
 /** Ficha de reconocimiento (Instrumento A): es el propio registro del establecimiento. */
 export interface Establishment {
@@ -30,6 +31,10 @@ export interface Establishment {
   roomTypesOther?: string;
   staffCount?: number;
   permanentReception?: ReceptionMode;
+  /** Canales por los que aceptan reservas (llamada, WhatsApp…). */
+  bookingChannels: string[];
+  parking?: ParkingMode;
+  parkingSpots?: number;
   toolsUsed: string[];
   toolsOther?: string;
   /** Meses de mayor demanda, 1..12. */
