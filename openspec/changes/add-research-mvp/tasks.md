@@ -31,8 +31,8 @@
 - [x] 5.2 Resultados descriptivos (ver catálogo) y respuestas abiertas por pregunta
 
 ## 6. Exportación
-- [ ] 6.1 CSV de establecimientos, entrevistas B, entrevistas C, observaciones y respuestas abiertas
-- [ ] 6.2 Opción de códigos en lugar de nombres; importación validada contra el catálogo
+- [x] 6.1 CSV de establecimientos, entrevistas B, entrevistas C, observaciones y respuestas abiertas
+- [x] 6.2 Opción de códigos en lugar de nombres; importación validada contra el catálogo
 
 ## 7. Validación final
 - [ ] 7.1 Criterios de aceptación 1–12 del brief en celular Android real, en modo avión
