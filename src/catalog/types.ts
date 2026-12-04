@@ -26,7 +26,8 @@ export type Condition =
   | { q: string; gte: number }
   | { q: string; answered: true }
   | { all: Condition[] }
-  | { any: Condition[] };
+  | { any: Condition[] }
+  | { not: Condition };
 
 export interface Question {
   /** Id estable: es la clave en `answers` y la columna del CSV (b2.1, c10…). */
@@ -62,6 +63,13 @@ export interface Block {
   title: string;
   icon: LucideIcon;
   questions: Question[];
+  /** Muestra los datos de la ficha (habitaciones, personal, temporada) en vez de volver a preguntarlos. */
+  establishmentSummary?: boolean;
+  /**
+   * Bloque de validación comercial: se habilita después de recorrer los anteriores, para no
+   * hablar de precio antes de entender el problema.
+   */
+  final?: boolean;
 }
 
 export interface InstrumentDef {

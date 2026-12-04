@@ -18,6 +18,7 @@ export function hasValue(v: AnswerValue | undefined): boolean {
 export function evaluate(c: Condition, answers: Answers): boolean {
   if ('all' in c) return c.all.every((x) => evaluate(x, answers));
   if ('any' in c) return c.any.some((x) => evaluate(x, answers));
+  if ('not' in c) return !evaluate(c.not, answers);
   const v = answers[c.q];
   if ('includes' in c) return asList(v).some((x) => c.includes.includes(x));
   if ('notIn' in c) return hasValue(v) && asList(v).every((x) => !c.notIn.includes(x));
@@ -37,7 +38,10 @@ export function visibleIds(def: InstrumentDef, answers: Answers): Set<string> {
     for (const q of b.questions) {
       if (!q.showIf || evaluate(q.showIf, effective)) {
         visible.add(q.id);
-        if (answers[q.id] !== undefined) effective[q.id] = answers[q.id]!;
+        const v = answers[q.id];
+        // Una opción que ya no está entre las permitidas (optionsFrom) cuenta como sin respuesta.
+        const stale = !!q.optionsFrom && hasValue(v) && !asList(v).every((x) => asList(effective[q.optionsFrom!]).includes(x));
+        if (v !== undefined && !stale) effective[q.id] = v;
       }
     }
   }

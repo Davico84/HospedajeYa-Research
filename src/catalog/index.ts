@@ -1,10 +1,10 @@
 import type { InstrumentId, RespondentRole } from '../types/models';
 import type { Option } from '../utils/options';
 import type { InstrumentDef } from './types';
+import { instrumentB } from './instrumentB';
 import { instrumentC } from './instrumentC';
 
-/** Instrumentos disponibles. B se agrega en el incremento 3. */
-export const INSTRUMENTS: Partial<Record<InstrumentId, InstrumentDef>> = { C: instrumentC };
+export const INSTRUMENTS: Partial<Record<InstrumentId, InstrumentDef>> = { B: instrumentB, C: instrumentC };
 
 export const INSTRUMENT_INFO: Record<InstrumentId, { title: string; short: string; duration: string }> = {
   B: { title: 'Entrevista a propietario o administrador', short: 'Propietario/administrador', duration: '25–35 min' },
