@@ -54,8 +54,14 @@ export async function deleteEstablishment(id: string): Promise<void> {
   await db.transaction('rw', [db.establishments, db.interviews, db.observations, db.drafts], async () => {
     const interviewIds = (await db.interviews.where('establishmentId').equals(id).primaryKeys()) as string[];
     await db.interviews.bulkDelete(interviewIds);
-    await db.observations.where('establishmentId').equals(id).delete();
-    await db.drafts.delete(establishmentDraftKey(id));
+    const observationIds = (await db.observations.where('establishmentId').equals(id).primaryKeys()) as string[];
+    await db.observations.bulkDelete(observationIds);
+    await db.drafts.bulkDelete([
+      establishmentDraftKey(id),
+      `observation:new:${id}`,
+      ...observationIds.map((o) => `observation:${o}`),
+      ...interviewIds.map((i) => `interview:${i}`),
+    ]);
     await db.establishments.delete(id);
   });
 }
