@@ -7,6 +7,9 @@ import { EstablishmentDetail } from './pages/EstablishmentDetail';
 import { EstablishmentForm } from './pages/EstablishmentForm';
 import { Establishments } from './pages/Establishments';
 import { Home } from './pages/Home';
+import { InterviewDetail } from './pages/InterviewDetail';
+import { InterviewForm } from './pages/InterviewForm';
+import { InterviewNew } from './pages/InterviewNew';
 import { Interviews } from './pages/Interviews';
 import { Results } from './pages/Results';
 
@@ -32,6 +35,15 @@ export default function App() {
       break;
     case 'interviews':
       page = <Interviews />;
+      break;
+    case 'interviewNew':
+      page = <InterviewNew key={route.establishmentId ?? 'new'} establishmentId={route.establishmentId} />;
+      break;
+    case 'interviewEdit':
+      page = <InterviewForm key={route.id} id={route.id} />;
+      break;
+    case 'interviewDetail':
+      page = <InterviewDetail id={route.id} />;
       break;
     case 'results':
       page = <Results />;

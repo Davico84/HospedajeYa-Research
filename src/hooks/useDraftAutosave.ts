@@ -5,17 +5,25 @@ import { saveDraft } from '../db/establishmentRepository';
  * Guarda el formulario en IndexedDB (tabla drafts) 500 ms después de cada cambio y al ocultar
  * la app, para no perder datos si se cierra la pestaña o se apaga el equipo.
  * `stop()` evita que un guardado pendiente recree el borrador después de guardar el registro.
+ * Con `save` se guarda en otro lugar (p. ej. directo en la entrevista); `onSaved` avisa a la UI.
  */
-export function useDraftAutosave(key: string, values: unknown, dirty: boolean) {
+export function useDraftAutosave(
+  key: string,
+  values: unknown,
+  dirty: boolean,
+  opts: { save?: (v: unknown) => Promise<void>; onSaved?: () => void } = {},
+) {
   const timer = useRef<number | undefined>(undefined);
-  const latest = useRef({ values, dirty, enabled: true });
+  const latest = useRef({ values, dirty, enabled: true, opts });
   latest.current.values = values;
   latest.current.dirty = dirty;
+  latest.current.opts = opts;
 
   const flush = useCallback(() => {
     window.clearTimeout(timer.current);
-    const { values: v, dirty: d, enabled } = latest.current;
-    if (enabled && d) void saveDraft(key, v).catch(() => {});
+    const { values: v, dirty: d, enabled, opts: o } = latest.current;
+    if (!enabled || !d) return;
+    void (o.save ? o.save(v) : saveDraft(key, v)).then(() => o.onSaved?.()).catch(() => {});
   }, [key]);
 
   useEffect(() => {
