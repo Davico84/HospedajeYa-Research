@@ -75,18 +75,39 @@ export function TextField({ label, value, onChange, hint, error, required, place
   );
 }
 
-export function TextAreaField({ label, value, onChange, hint, error, placeholder, rows = 3 }: TextProps) {
+export function TextAreaField({ label, value, onChange, hint, error, required, placeholder, rows = 3 }: TextProps) {
   return (
-    <Field label={label} hint={hint} error={error}>
+    <Field label={label} hint={hint} error={error} required={required}>
       {({ inputId, describedBy }) => (
         <textarea
           id={inputId}
           value={value}
           rows={rows}
           placeholder={placeholder}
+          aria-invalid={!!error}
           aria-describedby={describedBy}
           onChange={(e) => onChange(e.target.value)}
           className={`${inputClass(error)} resize-y`}
+        />
+      )}
+    </Field>
+  );
+}
+
+/** Fecha y hora local (selector nativo del sistema). Valor `YYYY-MM-DDTHH:mm`. */
+export function DateTimeField({ label, value, onChange, hint, error, required, max }: TextProps & { max?: string }) {
+  return (
+    <Field label={label} hint={hint} error={error} required={required}>
+      {({ inputId, describedBy }) => (
+        <input
+          id={inputId}
+          type="datetime-local"
+          value={value}
+          max={max}
+          aria-invalid={!!error}
+          aria-describedby={describedBy}
+          onChange={(e) => onChange(e.target.value)}
+          className={`${inputClass(error)} min-h-14 sm:max-w-72`}
         />
       )}
     </Field>
@@ -132,19 +153,27 @@ const chipClass = (selected: boolean) =>
 interface GroupProps {
   label: string;
   hint?: string;
+  required?: boolean;
+  error?: string;
   children: ReactNode;
   role: 'radiogroup' | 'group';
 }
 
-function Group({ label, hint, children, role }: GroupProps) {
+function Group({ label, hint, required, error, children, role }: GroupProps) {
   const id = useId();
   return (
-    <div role={role} aria-labelledby={id} className="flex flex-col gap-2">
+    <div role={role} aria-labelledby={id} aria-invalid={error ? true : undefined} className="flex flex-col gap-2">
       <span id={id} className="font-semibold text-ink">
         {label}
+        {required && <span className="text-danger"> *</span>}
       </span>
       {hint && <p className="-mt-1 text-sm text-muted">{hint}</p>}
       {children}
+      {error && (
+        <p role="alert" className="font-semibold text-danger">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
@@ -157,6 +186,8 @@ export function ChoiceField({
   value,
   onChange,
   columns = 2,
+  required,
+  error,
 }: {
   label: string;
   hint?: string;
@@ -164,6 +195,8 @@ export function ChoiceField({
   value: string;
   onChange: (v: string) => void;
   columns?: 2 | 3 | 4 | 5;
+  required?: boolean;
+  error?: string;
 }) {
   const cols = {
     2: 'sm:grid-cols-2',
@@ -173,7 +206,7 @@ export function ChoiceField({
     5: 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5',
   }[columns];
   return (
-    <Group label={label} hint={hint} role="radiogroup">
+    <Group label={label} hint={hint} required={required} error={error} role="radiogroup">
       <div className={`grid gap-2 ${cols}`}>
         {options.map((o) => {
           const selected = value === o.value;

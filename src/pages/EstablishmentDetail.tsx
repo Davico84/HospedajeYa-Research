@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ArrowLeft, ChevronRight, ClipboardList, ClipboardPlus, ExternalLink, Eye, History, Pencil, Trash2 } from 'lucide-react';
+import { ArrowLeft, ChevronRight, ClipboardList, ClipboardPlus, ExternalLink, Eye, History, NotebookPen, Pencil, Trash2 } from 'lucide-react';
 import { Button, Card, LinkButton, PageTitle } from '../components/ui';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { StatusBadge } from '../components/StatusBadge';
@@ -19,6 +19,7 @@ import {
   labelsOf,
   monthsLabel,
 } from '../catalog/establishment';
+import { categoryLabel } from '../catalog/observation';
 import { formatCoords, googleMapsUrl } from '../utils/geo';
 import { formatDateTime, plural } from '../utils/format';
 
@@ -71,11 +72,11 @@ export function EstablishmentDetail({ id }: { id: string }) {
     })),
     ...observations.map((o) => ({
       key: o.id,
-      href: undefined as string | undefined,
+      href: paths.observationEdit(o.id) as string | undefined,
       at: o.observedAt,
       icon: Eye,
-      title: `Observación · ${o.category}`,
-      detail: o.description.slice(0, 120),
+      title: `Observación · ${categoryLabel(o.category, o.categoryOther)}`,
+      detail: o.description.length > 120 ? `${o.description.slice(0, 120)}…` : o.description,
     })),
   ].sort((a, b) => b.at.localeCompare(a.at));
 
@@ -144,9 +145,14 @@ export function EstablishmentDetail({ id }: { id: string }) {
         <h2 className="flex items-center gap-2 text-xl font-bold">
           <History aria-hidden className="size-6" /> Historial de investigación
         </h2>
-        <LinkButton href={paths.interviewNew(id)} icon={ClipboardPlus} block>
-          Nueva entrevista
-        </LinkButton>
+        <div className="grid gap-2 sm:grid-cols-2">
+          <LinkButton href={paths.interviewNew(id)} icon={ClipboardPlus} block>
+            Nueva entrevista
+          </LinkButton>
+          <LinkButton href={paths.observationNew(id)} icon={NotebookPen} variant="secondary" block>
+            Nueva observación
+          </LinkButton>
+        </div>
         {history.length === 0 ? (
           <p className="text-muted">Todavía no hay entrevistas ni observaciones de este establecimiento.</p>
         ) : (

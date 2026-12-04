@@ -10,6 +10,8 @@ export type Route =
   | { name: 'interviewNew'; establishmentId?: string }
   | { name: 'interviewDetail'; id: string }
   | { name: 'interviewEdit'; id: string }
+  | { name: 'observationNew'; establishmentId: string }
+  | { name: 'observationEdit'; id: string }
   | { name: 'results' }
   | { name: 'backup' }
   | { name: 'notFound' };
@@ -24,6 +26,8 @@ export const paths = {
   interviewNew: (establishmentId?: string) => (establishmentId ? `/entrevista/nueva/${establishmentId}` : '/entrevista/nueva'),
   interviewDetail: (id: string) => `/entrevista/${id}`,
   interviewEdit: (id: string) => `/entrevista/${id}/editar`,
+  observationNew: (establishmentId: string) => `/observacion/nueva/${establishmentId}`,
+  observationEdit: (id: string) => `/observacion/${id}`,
   results: '/resultados',
   backup: '/respaldo',
 };
@@ -38,6 +42,10 @@ function parse(hash: string): Route {
   if (path === paths.backup) return { name: 'backup' };
   const n = /^\/entrevista\/nueva(?:\/([\w-]+))?$/.exec(path);
   if (n) return { name: 'interviewNew', establishmentId: n[1] };
+  const on = /^\/observacion\/nueva\/([\w-]+)$/.exec(path);
+  if (on?.[1]) return { name: 'observationNew', establishmentId: on[1] };
+  const ob = /^\/observacion\/([\w-]+)$/.exec(path);
+  if (ob?.[1]) return { name: 'observationEdit', id: ob[1] };
   const iv = /^\/entrevista\/([\w-]+)(\/editar)?$/.exec(path);
   if (iv?.[1]) return iv[2] ? { name: 'interviewEdit', id: iv[1] } : { name: 'interviewDetail', id: iv[1] };
   const m = /^\/establecimiento\/([\w-]+)(\/editar)?$/.exec(path);

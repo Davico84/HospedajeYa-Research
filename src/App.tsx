@@ -11,6 +11,7 @@ import { InterviewDetail } from './pages/InterviewDetail';
 import { InterviewForm } from './pages/InterviewForm';
 import { InterviewNew } from './pages/InterviewNew';
 import { Interviews } from './pages/Interviews';
+import { ObservationForm } from './pages/ObservationForm';
 import { Results } from './pages/Results';
 
 export default function App() {
@@ -44,6 +45,12 @@ export default function App() {
       break;
     case 'interviewDetail':
       page = <InterviewDetail id={route.id} />;
+      break;
+    case 'observationNew':
+      page = <ObservationForm key={`new-${route.establishmentId}`} establishmentId={route.establishmentId} />;
+      break;
+    case 'observationEdit':
+      page = <ObservationForm key={route.id} id={route.id} />;
       break;
     case 'results':
       page = <Results />;
