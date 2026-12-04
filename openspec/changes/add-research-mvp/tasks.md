@@ -27,8 +27,8 @@
 - [x] 4.1 Formulario de una pantalla desde el detalle del establecimiento; lista en el historial
 
 ## 5. Inicio y Resultados
-- [ ] 5.1 Indicadores de avance (establecimientos, visitados, completas, borradores, por perfil, estado)
-- [ ] 5.2 Resultados descriptivos (ver catálogo) y respuestas abiertas por pregunta
+- [x] 5.1 Indicadores de avance (establecimientos, visitados, completas, borradores, por perfil, estado)
+- [x] 5.2 Resultados descriptivos (ver catálogo) y respuestas abiertas por pregunta
 
 ## 6. Exportación
 - [ ] 6.1 CSV de establecimientos, entrevistas B, entrevistas C, observaciones y respuestas abiertas
