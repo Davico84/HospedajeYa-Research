@@ -5,7 +5,8 @@ La Florida–Ático (Caravelí, Arequipa). Registra establecimientos, entrevista
 administradores, recepcionistas) y observaciones de campo. Funciona sin internet y guarda los datos
 solo en el dispositivo (IndexedDB). Herramienta interna de investigación; no es el producto HospedaYa.
 
-Estado: incremento 2 (establecimientos, respaldo JSON y entrevistas con el Instrumento C). El plan completo está en
+Estado: incremento 3 (establecimientos, respaldo JSON, entrevistas B y C). Pendiente: observaciones,
+resultados y CSV. El plan completo está en
 `openspec/changes/add-research-mvp/` (propuesta, diseño, catálogo de preguntas e incrementos).
 
 ## Requisitos
@@ -59,11 +60,14 @@ La instalación, el modo offline y el GPS **requieren HTTPS** (la URL de Pages).
 ## Entrevistas
 
 Desde el detalle de un establecimiento (o en Entrevistas › Nueva): perfil del entrevistado,
-instrumento sugerido y consentimiento leído en voz alta. Sin consentimiento no se registra nada.
+instrumento sugerido (B para propietario/administrador, C para recepción) y consentimiento leído en
+voz alta. Sin consentimiento no se registra nada.
 
 - La entrevista se guarda sola desde la primera respuesta (borrador) y se retoma desde la lista.
 - Las preguntas que no aplican no se muestran; al **completar** se exigen las obligatorias (\*) y se
   borran las respuestas de preguntas que quedaron ocultas.
+- En B, el bloque 1 muestra los datos de la ficha en vez de repetirlos, y la validación comercial
+  (bloque 9) se habilita después de recorrer los bloques 1–8.
 - Una entrevista completa se puede editar: los cambios quedan aparte hasta «Guardar cambios», que
   conserva la fecha de finalización y actualiza la de modificación.
 - Las preguntas están en `src/catalog/` (una definición por instrumento); cambiar una pregunta es

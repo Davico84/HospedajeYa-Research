@@ -1,4 +1,4 @@
-import type { Establishment, EstablishmentStatus, EstablishmentType, GeoPoint, ReceptionMode } from '../types/models';
+import type { Establishment, EstablishmentStatus, EstablishmentType, GeoPoint, ParkingMode, ReceptionMode } from '../types/models';
 
 /** Valores del formulario: los números se editan como texto para permitir campos vacíos. */
 export interface EstablishmentFormValues {
@@ -13,6 +13,9 @@ export interface EstablishmentFormValues {
   roomTypesOther: string;
   staffCount: string;
   permanentReception: ReceptionMode | '';
+  bookingChannels: string[];
+  parking: ParkingMode | '';
+  parkingSpots: string;
   toolsUsed: string[];
   toolsOther: string;
   peakMonths: number[];
@@ -34,6 +37,9 @@ export const emptyEstablishmentForm = (code: string): EstablishmentFormValues =>
   roomTypesOther: '',
   staffCount: '',
   permanentReception: '',
+  bookingChannels: [],
+  parking: '',
+  parkingSpots: '',
   toolsUsed: [],
   toolsOther: '',
   peakMonths: [],
@@ -55,6 +61,9 @@ export function establishmentToForm(e: Establishment): EstablishmentFormValues {
     roomTypesOther: e.roomTypesOther ?? '',
     staffCount: e.staffCount?.toString() ?? '',
     permanentReception: e.permanentReception ?? '',
+    bookingChannels: e.bookingChannels ?? [],
+    parking: e.parking ?? '',
+    parkingSpots: e.parkingSpots?.toString() ?? '',
     toolsUsed: e.toolsUsed,
     toolsOther: e.toolsOther ?? '',
     peakMonths: e.peakMonths,
@@ -73,7 +82,7 @@ export function validateEstablishmentForm(v: EstablishmentFormValues): FormError
   const errors: FormErrors = {};
   if (!v.name.trim()) errors.name = 'Escribe el nombre del establecimiento.';
   if (!v.code.trim()) errors.code = 'El código no puede quedar vacío.';
-  for (const key of ['roomCount', 'staffCount'] as const) {
+  for (const key of ['roomCount', 'staffCount', 'parkingSpots'] as const) {
     const n = intOrUndefined(v[key]);
     if (n !== undefined && (!Number.isFinite(n) || n < 0 || n > MAX_COUNT)) errors[key] = `Debe ser un número entre 0 y ${MAX_COUNT}.`;
   }
@@ -94,6 +103,9 @@ export function formToEstablishmentData(v: EstablishmentFormValues): Omit<Establ
     roomTypesOther: v.roomTypes.includes('otra') ? textOrUndefined(v.roomTypesOther) : undefined,
     staffCount: intOrUndefined(v.staffCount),
     permanentReception: v.permanentReception || undefined,
+    bookingChannels: v.bookingChannels,
+    parking: v.parking || undefined,
+    parkingSpots: v.parking === 'incluida' || v.parking === 'cobro' ? intOrUndefined(v.parkingSpots) : undefined,
     toolsUsed: v.toolsUsed,
     toolsOther: v.toolsUsed.some((t) => t === 'software' || t === 'otro') ? textOrUndefined(v.toolsOther) : undefined,
     peakMonths: [...v.peakMonths].sort((a, b) => a - b),

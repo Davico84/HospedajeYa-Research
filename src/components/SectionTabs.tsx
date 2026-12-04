@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { AlertTriangle, Check, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, Check, Lock, type LucideIcon } from 'lucide-react';
 
 export interface SectionTab {
   /** Nombre corto: visible desde 640 px, o siempre si hay 4 pestañas o menos. */
@@ -10,6 +10,9 @@ export interface SectionTab {
   answered: number;
   total: number;
   hasError: boolean;
+  /** Pestaña bloqueada (p. ej. validación comercial antes de recorrer lo anterior). */
+  disabled?: boolean;
+  disabledHint?: string;
 }
 
 interface Props {
@@ -33,21 +36,24 @@ export function SectionTabs({ tabs, current, onSelect }: Props) {
       >
         {tabs.map((t, i) => {
           const active = i === current;
-          const complete = t.answered === t.total;
-          const status = t.hasError ? ', con errores' : complete ? ', completa' : '';
+          const complete = t.total > 0 && t.answered === t.total;
+          const locked = !!t.disabled && !active;
+          const status = locked ? `, bloqueada: ${t.disabledHint ?? ''}` : t.hasError ? ', con errores' : complete ? ', completa' : '';
           // Los tooltips de los extremos se alinean al borde para no salirse de la pantalla.
           const tipPos = i === 0 ? 'left-0' : i === tabs.length - 1 ? 'right-0' : 'left-1/2 -translate-x-1/2';
           return (
             <li key={t.title} className="group relative">
               <button
                 type="button"
+                // Bloqueada sigue siendo enfocable (aria-disabled) para que el lector y el tooltip expliquen por qué.
                 onClick={() => onSelect(i)}
+                aria-disabled={locked || undefined}
                 aria-current={active ? 'step' : undefined}
                 aria-label={`${i + 1}. ${t.title}: ${t.answered} de ${t.total} respondidas${status}`}
                 className={`relative flex min-h-16 w-full flex-col items-center justify-center gap-1 rounded-xl border-2 px-1 pt-2 pb-1.5
                   transition-colors duration-150 motion-reduce:transition-none
-                  ${t.hasError ? 'border-danger' : active ? 'border-brand-700' : 'border-line'}
-                  ${active ? 'bg-brand-700 text-white' : 'bg-white text-ink hover:bg-brand-50 active:bg-brand-100'}`}
+                  ${t.hasError ? 'border-danger' : active ? 'border-brand-700' : locked ? 'border-dashed border-line' : 'border-line'}
+                  ${active ? 'bg-brand-700 text-white' : locked ? 'bg-surface text-muted' : 'bg-white text-ink hover:bg-brand-50 active:bg-brand-100'}`}
               >
                 <t.icon aria-hidden className="size-6" strokeWidth={2.25} />
                 <span aria-hidden className={`${tabs.length <= 4 ? 'block' : 'hidden sm:block'} max-w-full truncate text-xs font-semibold md:text-sm`}>
@@ -63,13 +69,13 @@ export function SectionTabs({ tabs, current, onSelect }: Props) {
                     style={{ width: `${(t.answered / t.total) * 100}%` }}
                   />
                 </span>
-                {(t.hasError || complete) && (
+                {(locked || t.hasError || complete) && (
                   <span
                     aria-hidden
                     className={`absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full border-2 border-white text-white
-                      ${t.hasError ? 'bg-danger' : 'bg-success'}`}
+                      ${locked ? 'bg-muted' : t.hasError ? 'bg-danger' : 'bg-success'}`}
                   >
-                    {t.hasError ? <AlertTriangle className="size-3.5" strokeWidth={3} /> : <Check className="size-3.5" strokeWidth={3} />}
+                    {locked ? <Lock className="size-3.5" strokeWidth={3} /> : t.hasError ? <AlertTriangle className="size-3.5" strokeWidth={3} /> : <Check className="size-3.5" strokeWidth={3} />}
                   </span>
                 )}
               </button>
@@ -82,6 +88,7 @@ export function SectionTabs({ tabs, current, onSelect }: Props) {
                 <span className="block font-semibold">{t.title}</span>
                 {t.answered} de {t.total} respondidas
                 {t.hasError && <span className="block font-semibold text-highlight">Tiene campos por corregir</span>}
+                {locked && t.disabledHint && <span className="block font-semibold text-highlight">{t.disabledHint}</span>}
               </span>
             </li>
           );

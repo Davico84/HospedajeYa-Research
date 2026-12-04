@@ -8,7 +8,10 @@ import { useToast } from '../components/Toast';
 import { useDraftAutosave } from '../hooks/useDraftAutosave';
 import { navigate, paths } from '../hooks/useHashRoute';
 import {
+  BOOKING_CHANNEL_OPTIONS,
+  CHANNEL_NOT_KNOWN,
   MONTHS,
+  PARKING_OPTIONS,
   RECEPTION_OPTIONS,
   ROOM_TYPE_OPTIONS,
   STATUS_OPTIONS,
@@ -89,7 +92,7 @@ export function EstablishmentForm({ id }: { id?: string }) {
     };
 
   /** Alterna una opción múltiple; `exclusive` (p. ej. "No se pudo saber") desmarca las demás. */
-  const toggle = (key: 'roomTypes' | 'toolsUsed', exclusive?: string) => (option: string) => {
+  const toggle = (key: 'roomTypes' | 'toolsUsed' | 'bookingChannels', exclusive?: string) => (option: string) => {
     setValues((prev) => {
       const current = prev[key];
       let next: string[];
@@ -218,9 +221,24 @@ export function EstablishmentForm({ id }: { id?: string }) {
           value={values.permanentReception}
           onChange={(v) => set('permanentReception')(v as EstablishmentFormValues['permanentReception'])}
         />
+        <ChoiceField
+          label="¿Tiene cochera?"
+          options={PARKING_OPTIONS}
+          value={values.parking}
+          onChange={(v) => set('parking')(v as EstablishmentFormValues['parking'])}
+        />
+        {(values.parking === 'incluida' || values.parking === 'cobro') && (
+          <NumberField label="Espacios de cochera (aprox.)" value={values.parkingSpots} onChange={set('parkingSpots')} error={errors.parkingSpots} />
+        )}
       </Section>
 
       <Section title="Gestión y temporadas">
+        <MultiChoiceField
+          label="¿Por dónde aceptan reservas?"
+          options={BOOKING_CHANNEL_OPTIONS}
+          value={values.bookingChannels}
+          onToggle={toggle('bookingChannels', CHANNEL_NOT_KNOWN)}
+        />
         <MultiChoiceField
           label="Herramientas para administrar el establecimiento"
           options={TOOL_OPTIONS}

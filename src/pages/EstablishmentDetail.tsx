@@ -9,6 +9,8 @@ import { navigate, paths } from '../hooks/useHashRoute';
 import { db } from '../db/database';
 import { deleteEstablishment, getEstablishment } from '../db/establishmentRepository';
 import {
+  BOOKING_CHANNEL_OPTIONS,
+  PARKING_OPTIONS,
   RECEPTION_OPTIONS,
   ROOM_TYPE_OPTIONS,
   TOOL_OPTIONS,
@@ -124,6 +126,10 @@ export function EstablishmentDetail({ id }: { id: string }) {
           </Row>
           <Row label="Trabajadores">{e.staffCount?.toString()}</Row>
           <Row label="Recepción permanente">{labelOf(RECEPTION_OPTIONS, e.permanentReception)}</Row>
+          <Row label="Cochera">
+            {e.parking && `${labelOf(PARKING_OPTIONS, e.parking)}${e.parkingSpots !== undefined ? ` · ${e.parkingSpots} espacios` : ''}`}
+          </Row>
+          <Row label="Canales de reserva">{e.bookingChannels?.length > 0 && labelsOf(BOOKING_CHANNEL_OPTIONS, e.bookingChannels)}</Row>
           <Row label="Herramientas">{e.toolsUsed.length > 0 && withOther(labelsOf(TOOL_OPTIONS, e.toolsUsed), e.toolsOther)}</Row>
           <Row label="Meses de mayor demanda">
             {e.peakMonths.length > 0 && withOther(monthsLabel(e.peakMonths), e.seasonNote)}

@@ -19,7 +19,8 @@
 - [x] 2.4 Instrumento C completo (corto: valida el motor antes de B)
 
 ## 3. Instrumento B
-- [ ] 3.1 Bloques 1–9 con reglas; B9 siempre al final; datos de la ficha en solo lectura
+- [x] 3.1 Bloques 1–9 con reglas; B9 siempre al final; datos de la ficha en solo lectura
+- [x] 3.3 Ficha: cochera (con espacios) y canales de reserva
 - [ ] 3.2 Prueba piloto con un hospedaje real; ajustar el catálogo (subir `catalogVersion`)
 
 ## 4. Observaciones (Instrumento D)
