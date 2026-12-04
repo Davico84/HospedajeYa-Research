@@ -12,6 +12,9 @@ import { downloadFile } from '../utils/download';
 import { fileStamp } from '../utils/format';
 import { UUID_RE } from '../utils/uuid';
 import { nextCode } from '../utils/establishmentForm';
+import { INSTRUMENTS } from '../catalog';
+import { allQuestions, validate } from '../catalog/rules';
+import type { Question } from '../catalog/types';
 
 // ---------- Exportación ----------
 
@@ -105,7 +108,60 @@ const isAnswer = (v: unknown): v is AnswerValue =>
   (Array.isArray(v) && v.every((x) => typeof x === 'string')) ||
   (isObj(v) && Object.values(v).every((x) => typeof x === 'string'));
 
+/** ¿El valor tiene la forma que espera el tipo de pregunta? */
+function fitsType(q: Question, v: AnswerValue): boolean {
+  if (v === null) return true;
+  switch (q.type) {
+    case 'single':
+    case 'frequency':
+    case 'text':
+    case 'longtext':
+      return typeof v === 'string';
+    case 'multi':
+    case 'months':
+      return Array.isArray(v);
+    case 'scale':
+      return typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 5;
+    case 'number':
+      return typeof v === 'number' && Number.isFinite(v);
+    case 'yesno':
+      return typeof v === 'boolean';
+    case 'matrix':
+      return isObj(v);
+  }
+}
+
+/**
+ * Valida la entrevista contra el catálogo de su instrumento: versión no más nueva que la de la
+ * app, respuestas con el tipo correcto y, si es de la versión actual y está completa, sin
+ * obligatorias pendientes. Las claves desconocidas (preguntas de versiones anteriores) se conservan.
+ */
+function checkAgainstCatalog(i: Interview): void {
+  const def = INSTRUMENTS[i.instrument];
+  if (!def) return;
+  if (i.catalogVersion > def.version) fail(`se hizo con una versión más nueva del cuestionario (v${i.catalogVersion}); actualiza la app`);
+  const questions = new Map(allQuestions(def).map((q) => [q.id, q]));
+  for (const [key, v] of Object.entries(i.answers)) {
+    if (key.endsWith('.otro')) {
+      if (typeof v !== 'string') fail(`el texto «Otro» de ${key.slice(0, -5)} no es texto`);
+      continue;
+    }
+    const q = questions.get(key);
+    if (q && !fitsType(q, v)) fail(`la respuesta de ${key} no corresponde al tipo de pregunta`);
+  }
+  if (i.status === 'completa' && i.catalogVersion === def.version) {
+    const missing = Object.keys(validate(def, i.answers));
+    if (missing.length > 0) fail(`está completa pero le faltan respuestas válidas (${missing.join(', ')})`);
+  }
+}
+
 export function parseInterview(o: Obj): Interview {
+  const interview = parseInterviewShape(o);
+  checkAgainstCatalog(interview);
+  return interview;
+}
+
+function parseInterviewShape(o: Obj): Interview {
   const answers = isObj(o.answers) ? o.answers : fail('faltan las respuestas');
   const notes = isObj(o.notes) ? o.notes : {};
   return {
