@@ -81,7 +81,7 @@ export const CLEANING_NOTICE: Option[] = [
 ];
 
 export const SHIFT_HANDOVER: Option[] = [
-  o('escrito', 'Sí, con registro escrito'),
+  o('escrito', 'Sí, por escrito'),
   o('verbal', 'Sí, de palabra'),
   o('no', 'No'),
 ];
