@@ -1,4 +1,8 @@
-# Catálogo de preguntas y reglas condicionales (v1, para aprobación)
+# Catálogo de preguntas y reglas condicionales
+
+Versión vigente: **B v2 · C v2** (2026-12-07: sitio web en la ficha; comprobantes en B y C;
+interés en emitir comprobantes y aceptación de la prueba del sistema en B). La v1 fue la aprobada
+para construir. Las entrevistas guardan la versión con la que se completaron.
 
 Convenciones: **\*** = obligatoria para completar · `única` / `múltiple` / `texto` / `largo` /
 `número` / `frecuencia` / `escala` / `matriz` · "+Otro" = opción Otro con texto · "+nota" = nota
@@ -9,6 +13,7 @@ Listas reutilizables:
 - **PERSONAS**: Propietario · Administrador · Recepcionista · Familiar · Otro.
 - **REGISTRO**: Cuaderno · Excel · Chat de WhatsApp · Calendario del celular · Software (cuál) · No registran (de memoria) · +Otro.
 - **DISPON** (cómo ver disponibilidad): Revisan cuaderno/Excel · Preguntan a otra persona · Revisan las habitaciones · En el software · De memoria · +Otro.
+- **PIDEN FACTURA**: Nunca · A veces · Seguido · Casi siempre · No sabe.
 - **PROBLEMAS**: Dobles reservas · No saber rápido qué está disponible · Reservas de WhatsApp/llamadas que se pierden · Control de adelantos y saldos · Consumos o saldos sin cobrar · Diferencias de caja · Tarifas no respetadas · Cambios de habitación desordenados · Coordinación con limpieza · Falta de reportes · Ninguno (exclusivo) · +Otro.
 
 ## Instrumento A — Ficha del establecimiento (= registro del establecimiento)
@@ -25,6 +30,7 @@ Listas reutilizables:
 | a8b | ¿Tiene cochera? | única: No · Sí, incluida en el precio · Sí, con cobro aparte · No se pudo saber *(agregada 2026-12-04)* |
 | a8c | Espacios de cochera (aprox.) | número — `si: a8b ∈ {incluida, con cobro}` |
 | a8d | ¿Por dónde aceptan reservas? | múltiple: Llamada · WhatsApp · Presencial · Booking/Airbnb · Facebook · No se pudo saber (exclusiva) *(agregada 2026-12-04)* |
+| a8e | ¿Tiene sitio web propio? | única: Sí · No · No se pudo saber *(se puede revisar en internet antes de la visita; agregada 2026-12-07)* |
 | a9 | Herramientas de administración | múltiple: Cuaderno · Excel · WhatsApp · Software especializado (cuál) · +Otro · No se pudo saber |
 | a10 | Meses de mayor demanda | meses (Ene–Dic) + nota (fiestas, eventos) |
 | a11\* | Estado de la investigación | única: Identificado · Visitado · No desea participar · Cerrado |
@@ -104,6 +110,9 @@ Listas reutilizables:
 | b5.9 | ¿Cómo registran los consumos? | única: Se anotan · Se cobran al momento · De memoria · Software · +Otro — `si: b5.8 = Sí` |
 | b5.10 | ¿Cómo calculan el total del check-out? | única: Suman a mano · Calculadora con el registro · Software · +Otro |
 | b5.11 | ¿Les ha pasado olvidar cobrar un saldo o un consumo? | frecuencia |
+| b5.12 | ¿Qué comprobantes entregan? *(no pedir RUC ni régimen tributario)* | múltiple: Boleta · Factura · Ninguno (exclusiva) · No sabe (exclusiva) *(v2)* |
+| b5.13 | ¿Cómo los emiten? | múltiple: Portal de SUNAT (SEE-SOL) · Sistema o proveedor de facturación · Los hace el contador · Talonario físico · +Otro — `si: b5.12 ∋ Boleta o Factura` *(v2)* |
+| b5.14 | ¿Qué tan seguido les piden factura? | única: PIDEN FACTURA *(v2)* |
 
 ### Bloque 6. Recepción y turnos
 | id | Pregunta | Tipo / regla |
@@ -150,6 +159,8 @@ La pestaña se habilita después de recorrer los bloques 1–8 (o al retomar una
 | b9.7\* | Interés en probar una herramienta que resuelva ese problema | escala 1 (Nada) – 5 (Mucho) |
 | b9.8 | Modalidad de pago preferida | única: Mensual · Anual · Pago único · +Otra — `si: b9.7 ≥ 3` |
 | b9.9 | Presupuesto mensual razonable | única: No pagaría · Hasta S/ 30 · S/ 31–60 · S/ 61–100 · S/ 101–200 · Más de S/ 200 · No sabe — `si: b9.7 ≥ 3` |
+| b9.10 | ¿Cuánto le interesaría que la herramienta emita las boletas y facturas? | escala 1 (Nada) – 5 (Mucho) *(v2)* |
+| b9.11\* | ¿Aceptaría participar en una prueba gratuita del sistema? *(si acepta, el contacto se anota fuera de la app, con el código del local)* | única: Sí · Tal vez · No *(v2)* |
 
 Duración estimada con las reglas aplicadas: 45–60 preguntas visibles, casi todas cerradas ≈ 25–35 min.
 
@@ -162,6 +173,7 @@ Duración estimada con las reglas aplicadas: 45–60 preguntas visibles, casi to
 | c3 | ¿Cómo registra un check-in? | única: Cuaderno o libro de registro · Excel · Software · Ficha impresa · +Otro |
 | c4 | ¿Qué información pide al huésped? | múltiple: Nombre · Documento de identidad · Teléfono · Procedencia · Placa del vehículo · +Otro *(solo qué se pide; nunca el dato)* |
 | c5 | ¿Cómo registra adelantos y pagos? | única (b5.3) |
+| c5b | ¿Los huéspedes piden factura? | única: PIDEN FACTURA *(v2)* |
 | c6 | ¿Cómo registra los consumos adicionales? | única (b5.9) + "No se venden" |
 | c7 | ¿Cómo hace un cambio de habitación? | única (b3.8) + nota |
 | c8 | ¿Cómo avisa qué habitaciones necesitan limpieza? | única (b3.4) |
@@ -182,7 +194,8 @@ documentos ni datos de huéspedes".
 ## Resultados (qué se calcula)
 Métodos de registro (b2.1, c1) · Herramientas (a9) · Problemas presentes y prioritarios (b9.1, b9.2,
 c10, c11) · Frecuencia de dobles reservas, errores, olvidos de cobro y diferencias de caja ·
-Medios de pago (b5.1) · Cambios de configuración y de habitación (b3.1, b3.5) · Visibilidad de la
-información (b7.1) · Interés (b9.7) y presupuesto (b9.9). Porcentajes solo sobre quienes
+Medios de pago (b5.1) · Comprobantes (b5.12, b5.13, b5.14, c5b) · Sitio web (a8e) · Cambios de configuración y de habitación (b3.1, b3.5) · Visibilidad de la
+información (b7.1) · Interés (b9.7), presupuesto (b9.9) e interés en emitir comprobantes (b9.10) · Aceptación de la
+prueba del sistema (b9.11). Porcentajes solo sobre quienes
 respondieron, excluyendo "No sabe". Respuestas abiertas: listadas por pregunta, con código de
 establecimiento.
