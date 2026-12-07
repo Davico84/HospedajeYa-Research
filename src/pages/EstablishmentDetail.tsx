@@ -15,6 +15,7 @@ import {
   ROOM_TYPE_OPTIONS,
   TOOL_OPTIONS,
   TYPE_OPTIONS,
+  WEBSITE_OPTIONS,
   labelOf,
   labelsOf,
   monthsLabel,
@@ -131,6 +132,7 @@ export function EstablishmentDetail({ id }: { id: string }) {
             {e.parking && `${labelOf(PARKING_OPTIONS, e.parking)}${e.parkingSpots !== undefined ? ` · ${e.parkingSpots} espacios` : ''}`}
           </Row>
           <Row label="Canales de reserva">{e.bookingChannels?.length > 0 && labelsOf(BOOKING_CHANNEL_OPTIONS, e.bookingChannels)}</Row>
+          <Row label="Sitio web propio">{labelOf(WEBSITE_OPTIONS, e.website)}</Row>
           <Row label="Herramientas">{e.toolsUsed.length > 0 && withOther(labelsOf(TOOL_OPTIONS, e.toolsUsed), e.toolsOther)}</Row>
           <Row label="Meses de mayor demanda">
             {e.peakMonths.length > 0 && withOther(monthsLabel(e.peakMonths), e.seasonNote)}

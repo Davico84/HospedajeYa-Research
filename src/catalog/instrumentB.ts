@@ -9,6 +9,7 @@ import {
   DAILY_INFO,
   DEPOSIT_RECORD,
   EXTRAS_RECORD,
+  INVOICE_REQUESTS,
   NOT_KNOWN,
   OTHER,
   PEOPLE,
@@ -88,7 +89,7 @@ const b6: Question[] = [
 export const instrumentB: InstrumentDef = {
   id: 'B',
   title: 'Entrevista a propietario o administrador',
-  version: 1,
+  version: 2,
   blocks: [
     {
       id: 'b1',
@@ -351,6 +352,29 @@ export const instrumentB: InstrumentDef = {
           otherValue: OTHER,
         },
         { id: 'b5.11', type: 'frequency', label: '¿Les ha pasado olvidar cobrar un saldo o un consumo?' },
+        {
+          id: 'b5.12',
+          type: 'multi',
+          label: '¿Qué comprobantes entregan?',
+          help: 'No pidas el RUC ni el régimen tributario.',
+          options: [o('boleta', 'Boleta'), o('factura', 'Factura'), o('ninguno', 'Ninguno'), o(NOT_KNOWN, 'No sabe')],
+          exclusive: ['ninguno', NOT_KNOWN],
+        },
+        {
+          id: 'b5.13',
+          type: 'multi',
+          label: '¿Cómo los emiten?',
+          options: [
+            o('portal_sunat', 'Portal de SUNAT (SEE-SOL)'),
+            o('sistema', 'Sistema o proveedor de facturación'),
+            o('contador', 'Los hace el contador'),
+            o('talonario', 'Talonario físico'),
+            o(OTHER, 'Otro'),
+          ],
+          otherValue: OTHER,
+          showIf: { q: 'b5.12', includes: ['boleta', 'factura'] },
+        },
+        { id: 'b5.14', type: 'single', label: '¿Qué tan seguido les piden factura?', options: INVOICE_REQUESTS },
       ],
     },
     {
@@ -527,6 +551,20 @@ export const instrumentB: InstrumentDef = {
             o(NOT_KNOWN, 'No sabe'),
           ],
           showIf: { q: 'b9.7', gte: 3 },
+        },
+        {
+          id: 'b9.10',
+          type: 'scale',
+          label: '¿Cuánto le interesaría que la herramienta emita las boletas y facturas?',
+          scaleLabels: ['Nada', 'Mucho'],
+        },
+        {
+          id: 'b9.11',
+          type: 'single',
+          label: '¿Aceptaría participar en una prueba gratuita del sistema?',
+          help: 'Si acepta, anota su contacto fuera de la app (en tu agenda) junto al código del local. No lo guardes aquí.',
+          options: [o('si', 'Sí'), o('tal_vez', 'Tal vez'), o('no', 'No')],
+          required: true,
         },
       ],
     },

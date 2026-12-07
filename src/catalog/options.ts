@@ -86,6 +86,15 @@ export const SHIFT_HANDOVER: Option[] = [
   o('no', 'No'),
 ];
 
+/** Frecuencia con que los huéspedes piden factura (B y C). */
+export const INVOICE_REQUESTS: Option[] = [
+  o('nunca', 'Nunca'),
+  o('a_veces', 'A veces'),
+  o('seguido', 'Seguido'),
+  o('casi_siempre', 'Casi siempre'),
+  o(NOT_KNOWN, 'No sabe'),
+];
+
 export const DAILY_INFO: Option[] = [
   o('ocupacion', 'Ocupación'),
   o('ingresos_dia', 'Ingresos del día'),

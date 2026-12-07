@@ -25,7 +25,7 @@ URL de la app: <https://davico84.github.io/HospedajeYa-Research/>
 ## Criterio 1. Registrar establecimientos
 
 - [ ] **1.1** Inicio › **Nuevo establecimiento**. Llena el nombre ("Hostal Prueba 1") y algunos campos de la ficha:
-      habitaciones, cochera, canales de reserva y meses de demanda.
+      habitaciones, cochera, canales de reserva, sitio web y meses de demanda.
 - [ ] **1.2** Pulsa **Capturar ubicación** (GPS). Con modo avión el GPS sigue funcionando, aunque puede tardar
       más en exteriores. Si no logra ubicación, anótalo: la dirección escrita basta.
 - [ ] **1.3** **Guardar** › se abre el detalle con el código **EST-001** y el estado "Identificado".
@@ -50,6 +50,9 @@ URL de la app: <https://davico84.github.io/HospedajeYa-Research/>
   - [ ] La pestaña **Comercial** (bloque 9) tiene candado. Al tocarla, la app dice qué bloques faltan.
   - [ ] En el bloque 2, si marcas dobles reservas "Cada mes o más", aparecen "¿Cuándo fue la última?" y sus consecuencias.
   - [ ] En el bloque 9, "¿Cuál eliminaría?" solo ofrece los problemas que marcaste antes.
+  - [ ] En el bloque 5, "¿Cómo los emiten?" solo aparece si marcas Boleta o Factura en "¿Qué comprobantes entregan?".
+  - [ ] Al final del bloque 9, "¿Aceptaría participar en una prueba gratuita del sistema?" es obligatoria y recuerda
+        anotar el contacto fuera de la app.
   - [ ] Pulsa **Completar**. Si falta una obligatoria, la app lleva al bloque y a la pregunta que falta.
 - [ ] **3.4 Instrumento D (observación):** en el detalle del establecimiento › **Nueva observación**.
       Se ve el aviso "No registres nombres, documentos ni datos de huéspedes". Elige una categoría,

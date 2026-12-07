@@ -1,4 +1,4 @@
-import type { Establishment, EstablishmentStatus, EstablishmentType, GeoPoint, ParkingMode, ReceptionMode } from '../types/models';
+import type { Establishment, EstablishmentStatus, EstablishmentType, GeoPoint, ParkingMode, ReceptionMode, WebsiteMode } from '../types/models';
 
 /** Valores del formulario: los números se editan como texto para permitir campos vacíos. */
 export interface EstablishmentFormValues {
@@ -14,6 +14,7 @@ export interface EstablishmentFormValues {
   staffCount: string;
   permanentReception: ReceptionMode | '';
   bookingChannels: string[];
+  website: WebsiteMode | '';
   parking: ParkingMode | '';
   parkingSpots: string;
   toolsUsed: string[];
@@ -38,6 +39,7 @@ export const emptyEstablishmentForm = (code: string): EstablishmentFormValues =>
   staffCount: '',
   permanentReception: '',
   bookingChannels: [],
+  website: '',
   parking: '',
   parkingSpots: '',
   toolsUsed: [],
@@ -62,6 +64,7 @@ export function establishmentToForm(e: Establishment): EstablishmentFormValues {
     staffCount: e.staffCount?.toString() ?? '',
     permanentReception: e.permanentReception ?? '',
     bookingChannels: e.bookingChannels ?? [],
+    website: e.website ?? '',
     parking: e.parking ?? '',
     parkingSpots: e.parkingSpots?.toString() ?? '',
     toolsUsed: e.toolsUsed,
@@ -104,6 +107,7 @@ export function formToEstablishmentData(v: EstablishmentFormValues): Omit<Establ
     staffCount: intOrUndefined(v.staffCount),
     permanentReception: v.permanentReception || undefined,
     bookingChannels: v.bookingChannels,
+    website: v.website || undefined,
     parking: v.parking || undefined,
     parkingSpots: v.parking === 'incluida' || v.parking === 'cobro' ? intOrUndefined(v.parkingSpots) : undefined,
     toolsUsed: v.toolsUsed,

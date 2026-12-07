@@ -65,7 +65,8 @@ export async function saveInterviewProgress(id: string, answers: Answers, notes:
 
 /**
  * Completa o guarda cambios de una completa: limpia respuestas ocultas, marca `completedAt`
- * solo la primera vez y actualiza `updatedAt`.
+ * solo la primera vez y actualiza `updatedAt`. Guarda la versión del catálogo con la que se
+ * validó, por si la entrevista empezó con una anterior.
  */
 export async function completeInterview(id: string, def: InstrumentDef, answers: Answers, notes: Notes): Promise<void> {
   const clean = purge(def, answers, notes);
@@ -78,6 +79,7 @@ export async function completeInterview(id: string, def: InstrumentDef, answers:
       answers: clean.answers,
       notes: clean.notes,
       status: 'completa',
+      catalogVersion: def.version,
       completedAt: current.completedAt ?? now,
       updatedAt: now,
     });

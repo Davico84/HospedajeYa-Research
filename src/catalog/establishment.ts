@@ -1,5 +1,5 @@
 import type { Option } from '../utils/options';
-import type { EstablishmentStatus, EstablishmentType, ParkingMode, ReceptionMode } from '../types/models';
+import type { EstablishmentStatus, EstablishmentType, ParkingMode, ReceptionMode, WebsiteMode } from '../types/models';
 
 /** Opciones de la ficha de reconocimiento (Instrumento A, ver catalog.md). */
 
@@ -40,6 +40,12 @@ export const PARKING_OPTIONS: (Option & { value: ParkingMode })[] = [
   { value: 'no', label: 'No' },
   { value: 'incluida', label: 'Sí, incluida en el precio' },
   { value: 'cobro', label: 'Sí, con cobro aparte' },
+  { value: 'no_sabe', label: 'No se pudo saber' },
+];
+
+export const WEBSITE_OPTIONS: (Option & { value: WebsiteMode })[] = [
+  { value: 'si', label: 'Sí' },
+  { value: 'no', label: 'No' },
   { value: 'no_sabe', label: 'No se pudo saber' },
 ];
 

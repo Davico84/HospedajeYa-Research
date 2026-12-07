@@ -8,6 +8,7 @@ import {
   DAILY_INFO,
   DEPOSIT_RECORD,
   EXTRAS_RECORD,
+  INVOICE_REQUESTS,
   OTHER,
   ROOM_MOVE_RECORD,
   SHIFT_HANDOVER,
@@ -17,7 +18,7 @@ import {
 export const instrumentC: InstrumentDef = {
   id: 'C',
   title: 'Entrevista a recepcionista u operario',
-  version: 1,
+  version: 2,
   blocks: [
     {
       id: 'c-reservas',
@@ -65,6 +66,7 @@ export const instrumentC: InstrumentDef = {
       icon: HandCoins,
       questions: [
         { id: 'c5', type: 'single', label: '¿Cómo registra los adelantos y pagos?', options: DEPOSIT_RECORD, otherValue: OTHER },
+        { id: 'c5b', type: 'single', label: '¿Los huéspedes piden factura?', options: INVOICE_REQUESTS },
         {
           id: 'c6',
           type: 'single',
