@@ -34,9 +34,11 @@ const SUMMARY: { title: string; items: string[] }[] = [
   { title: 'Problemas', items: ['B:b9.1', 'B:b9.2', 'C:c10', 'C:c11'] },
   { title: 'Frecuencia de incidentes', items: ['B:b2.5', 'B:b2.11', 'B:b5.11', 'B:b6.7'] },
   { title: 'Pagos', items: ['B:b5.1'] },
+  { title: 'Comprobantes', items: ['B:b5.12', 'B:b5.13', 'B:b5.14', 'C:c5b'] },
   { title: 'Cambios de configuración y de habitación', items: ['B:b3.1', 'B:b3.5'] },
   { title: 'Visibilidad de la información', items: ['B:b7.1'] },
-  { title: 'Interés y presupuesto', items: ['B:b9.7', 'B:b9.9'] },
+  { title: 'Interés y presupuesto', items: ['B:b9.7', 'B:b9.9', 'B:b9.10'] },
+  { title: 'Prueba del sistema', items: ['B:b9.11'] },
 ];
 
 const SHORT: Record<InstrumentId, string> = { B: 'B · Propietario o administrador', C: 'C · Recepción' };
