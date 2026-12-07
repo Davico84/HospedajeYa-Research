@@ -48,10 +48,11 @@ URL de la app: <https://davico84.github.io/HospedajeYa-Research/>
 - [ ] **3.3 Instrumento B:** abre la entrevista B y comprueba lo siguiente:
   - [ ] El bloque 1 muestra los datos de la ficha (habitaciones, meses) en vez de volver a preguntarlos.
   - [ ] La pestaña **Comercial** (bloque 9) tiene candado. Al tocarla, la app dice qué bloques faltan.
-  - [ ] En el bloque 2, si marcas dobles reservas "Cada mes o más", aparecen "¿Cuándo fue la última?" y sus consecuencias.
-  - [ ] En el bloque 9, "¿Cuál eliminaría?" solo ofrece los problemas que marcaste antes.
+  - [ ] En el bloque 2, si en "¿Les ha pasado que dieron la misma habitación a dos clientes?" marcas "Cada mes o más",
+        aparecen "¿Cuándo fue la última vez?" y "¿Qué pasó después?".
+  - [ ] En el bloque 9, "Si pudiera eliminar uno de esos problemas, ¿cuál elegiría?" solo ofrece los problemas que marcaste antes.
   - [ ] En el bloque 5, "¿Cómo los emiten?" solo aparece si marcas Boleta o Factura en "¿Qué comprobantes entregan?".
-  - [ ] Al final del bloque 9, "¿Aceptaría participar en una prueba gratuita del sistema?" es obligatoria y recuerda
+  - [ ] Al final del bloque 9, "¿Le gustaría probar el sistema gratis cuando esté listo?" es obligatoria y recuerda
         anotar el contacto fuera de la app.
   - [ ] Pulsa **Completar**. Si falta una obligatoria, la app lleva al bloque y a la pregunta que falta.
 - [ ] **3.4 Instrumento D (observación):** en el detalle del establecimiento › **Nueva observación**.
