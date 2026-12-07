@@ -13,6 +13,7 @@ import {
   ROOM_TYPE_OPTIONS,
   TOOL_OPTIONS,
   TYPE_OPTIONS,
+  WEBSITE_OPTIONS,
 } from '../catalog/establishment';
 import type { InstrumentDef } from '../catalog/types';
 import { completed, fieldDistribution, isClosed, openAnswers, questionStat } from '../services/statsService';
@@ -109,6 +110,7 @@ function fichaStats(establishments: Establishment[]) {
     { title: '¿Cuenta con recepción permanente?', dist: fieldDistribution(establishments, (e) => e.permanentReception, RECEPTION_OPTIONS, false) },
     { title: '¿Tiene cochera?', dist: fieldDistribution(establishments, (e) => e.parking, PARKING_OPTIONS, false) },
     { title: '¿Por dónde aceptan reservas?', dist: fieldDistribution(establishments, (e) => e.bookingChannels, BOOKING_CHANNEL_OPTIONS, true), sort: true },
+    { title: '¿Tiene sitio web propio?', dist: fieldDistribution(establishments, (e) => e.website, WEBSITE_OPTIONS, false) },
     { title: 'Herramientas para administrar el establecimiento', dist: fieldDistribution(establishments, (e) => e.toolsUsed, TOOL_OPTIONS, true), sort: true },
     { title: 'Meses de mayor demanda', dist: fieldDistribution(establishments, (e) => e.peakMonths.map(String), months, true) },
   ];

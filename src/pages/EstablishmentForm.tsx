@@ -18,6 +18,7 @@ import {
   TOOL_NOT_KNOWN,
   TOOL_OPTIONS,
   TYPE_OPTIONS,
+  WEBSITE_OPTIONS,
 } from '../catalog/establishment';
 import {
   createEstablishment,
@@ -238,6 +239,13 @@ export function EstablishmentForm({ id }: { id?: string }) {
           options={BOOKING_CHANNEL_OPTIONS}
           value={values.bookingChannels}
           onToggle={toggle('bookingChannels', CHANNEL_NOT_KNOWN)}
+        />
+        <ChoiceField
+          label="¿Tiene sitio web propio?"
+          hint="Puedes revisarlo en internet antes de la visita."
+          options={WEBSITE_OPTIONS}
+          value={values.website}
+          onChange={(v) => set('website')(v as EstablishmentFormValues['website'])}
         />
         <MultiChoiceField
           label="Herramientas para administrar el establecimiento"

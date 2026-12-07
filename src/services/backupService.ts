@@ -89,6 +89,7 @@ export function parseEstablishment(o: Obj): Establishment {
     staffCount: optInt(o, 'staffCount'),
     permanentReception: oneOf(o, 'permanentReception', ['si_24h', 'solo_dia', 'no', 'no_sabe'] as const, true),
     bookingChannels: strArr(o, 'bookingChannels'),
+    website: oneOf(o, 'website', ['si', 'no', 'no_sabe'] as const, true),
     parking: oneOf(o, 'parking', ['no', 'incluida', 'cobro', 'no_sabe'] as const, true),
     parkingSpots: optInt(o, 'parkingSpots'),
     toolsUsed: strArr(o, 'toolsUsed'),
