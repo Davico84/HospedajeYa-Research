@@ -22,6 +22,7 @@
 - [x] 3.1 Bloques 1–9 con reglas; B9 siempre al final; datos de la ficha en solo lectura
 - [x] 3.3 Ficha: cochera (con espacios) y canales de reserva
 - [x] 3.4 Catálogo v2: sitio web en la ficha; comprobantes (b5.12–b5.14, c5b); interés en emitirlos (b9.10) y aceptación de la prueba del sistema (b9.11, el contacto se anota fuera de la app)
+- [x] 3.5 Catálogo v3: redacción natural de B y C (mismas preguntas, opciones y reglas); se quita b1.3, que repetía los meses de mayor demanda de la ficha
 - [ ] 3.2 Prueba piloto con un hospedaje real; ajustar el catálogo (subir `catalogVersion`)
 
 ## 4. Observaciones (Instrumento D)

@@ -18,7 +18,7 @@ import {
 export const instrumentC: InstrumentDef = {
   id: 'C',
   title: 'Entrevista a recepcionista u operario',
-  version: 2,
+  version: 3,
   blocks: [
     {
       id: 'c-reservas',
@@ -26,13 +26,13 @@ export const instrumentC: InstrumentDef = {
       title: 'Reservas y check-in',
       icon: CalendarCheck,
       questions: [
-        { id: 'c1a', type: 'multi', label: '¿Por dónde recibe las reservas nuevas?', options: BOOKING_CHANNELS, otherValue: OTHER, required: true },
-        { id: 'c1b', type: 'multi', label: '¿Dónde las registra?', options: BOOKING_RECORD, otherValue: OTHER, required: true },
-        { id: 'c2', type: 'single', label: '¿Cómo consulta las habitaciones disponibles?', options: AVAILABILITY_CHECK, otherValue: OTHER },
+        { id: 'c1a', type: 'multi', label: '¿Por dónde le llegan las reservas?', options: BOOKING_CHANNELS, otherValue: OTHER, required: true },
+        { id: 'c1b', type: 'multi', label: '¿Dónde las anota?', options: BOOKING_RECORD, otherValue: OTHER, required: true },
+        { id: 'c2', type: 'single', label: '¿Cómo sabe qué habitaciones están libres?', options: AVAILABILITY_CHECK, otherValue: OTHER },
         {
           id: 'c3',
           type: 'single',
-          label: '¿Cómo registra un check-in?',
+          label: 'Cuando llega un huésped, ¿dónde lo registra?',
           options: [
             { value: 'libro', label: 'Cuaderno o libro de registro' },
             { value: 'excel', label: 'Excel' },
@@ -45,7 +45,7 @@ export const instrumentC: InstrumentDef = {
         {
           id: 'c4',
           type: 'multi',
-          label: '¿Qué información pide al huésped?',
+          label: '¿Qué datos le pide al huésped?',
           help: 'Marca solo qué se pide. Nunca anotes los datos del huésped.',
           options: [
             { value: 'nombre', label: 'Nombre' },
@@ -65,21 +65,21 @@ export const instrumentC: InstrumentDef = {
       title: 'Cobros, habitaciones y turnos',
       icon: HandCoins,
       questions: [
-        { id: 'c5', type: 'single', label: '¿Cómo registra los adelantos y pagos?', options: DEPOSIT_RECORD, otherValue: OTHER },
+        { id: 'c5', type: 'single', label: '¿Dónde anota los adelantos y pagos?', options: DEPOSIT_RECORD, otherValue: OTHER },
         { id: 'c5b', type: 'single', label: '¿Los huéspedes piden factura?', options: INVOICE_REQUESTS },
         {
           id: 'c6',
           type: 'single',
-          label: '¿Cómo registra los consumos adicionales?',
-          options: [...EXTRAS_RECORD, { value: 'no_venden', label: 'No se venden consumos' }],
+          label: '¿Cómo lleva la cuenta de lo que consume cada huésped?',
+          options: [...EXTRAS_RECORD, { value: 'no_venden', label: 'No venden nada aparte' }],
           otherValue: OTHER,
         },
-        { id: 'c7', type: 'single', label: '¿Cómo hace un cambio de habitación?', options: ROOM_MOVE_RECORD, note: 'Nota sobre el cambio de habitación' },
-        { id: 'c8', type: 'single', label: '¿Cómo avisa qué habitaciones necesitan limpieza?', options: CLEANING_NOTICE, otherValue: OTHER },
+        { id: 'c7', type: 'single', label: 'Si un huésped se cambia de habitación, ¿cómo lo anota?', options: ROOM_MOVE_RECORD, note: 'Nota sobre el cambio de habitación' },
+        { id: 'c8', type: 'single', label: '¿Cómo avisa qué habitaciones hay que limpiar?', options: CLEANING_NOTICE, otherValue: OTHER },
         {
           id: 'c9',
           type: 'single',
-          label: '¿Cómo hace la entrega de turno?',
+          label: 'Al cambiar de turno, ¿cómo se pasan la información?',
           options: [...SHIFT_HANDOVER, { value: 'sin_turnos', label: 'No hay cambio de turno' }],
         },
       ],
@@ -93,7 +93,7 @@ export const instrumentC: InstrumentDef = {
         {
           id: 'c10',
           type: 'multi',
-          label: '¿Qué tareas le cuestan más?',
+          label: '¿Qué parte de su trabajo le cuesta más?',
           options: [
             { value: 'reservas', label: 'Tomar reservas' },
             { value: 'disponibilidad', label: 'Ver disponibilidad' },
@@ -115,7 +115,7 @@ export const instrumentC: InstrumentDef = {
         {
           id: 'c11',
           type: 'multi',
-          label: '¿Qué errores ocurren con más frecuencia?',
+          label: '¿Qué errores pasan más seguido?',
           options: [
             { value: 'doble_reserva', label: 'Doble reserva' },
             { value: 'reserva_no_anotada', label: 'Reserva no anotada' },
