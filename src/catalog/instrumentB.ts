@@ -249,11 +249,11 @@ export const instrumentB: InstrumentDef = {
       title: '7. Reportes',
       icon: ChartColumn,
       questions: [
-        { id: 'b7.2', type: 'multi', label: '¿Qué necesita saber todos los días?', help: 'Deja que responda libre y marca lo que mencione.', options: DAILY_INFO, otherValue: OTHER },
+        { id: 'b7.2', type: 'multi', label: 'Cuando empieza el día, ¿qué es lo primero que revisa o pregunta del hospedaje?', help: 'Ej.: cuántos cuartos hay ocupados, quién llega o se va hoy, cuánto se cobró ayer, quién debe. Deja que responda libre y marca lo que mencione.', options: DAILY_INFO, otherValue: OTHER },
         {
           id: 'b7.4',
           type: 'single',
-          label: 'De eso que necesita saber, ¿qué es lo que más le cuesta sacar hoy?',
+          label: 'De eso, ¿qué es lo que más le cuesta averiguar?',
           options: DAILY_INFO.filter((x) => x.value !== OTHER),
           optionsFrom: 'b7.2',
           extraOptions: [o('nada', 'Nada, todo lo sé al instante')],
