@@ -23,7 +23,7 @@
 - [x] 3.3 Ficha: cochera (con espacios) y canales de reserva
 - [x] 3.4 Catálogo v2: sitio web en la ficha; comprobantes (b5.12–b5.14, c5b); interés en emitirlos (b9.10) y aceptación de la prueba del sistema (b9.11, el contacto se anota fuera de la app)
 - [x] 3.5 Catálogo v3: redacción natural de B y C (mismas preguntas, opciones y reglas); se quita b1.3, que repetía los meses de mayor demanda de la ficha
-- [ ] 3.2 Prueba piloto con un hospedaje real; ajustar el catálogo (subir `catalogVersion`)
+- [x] 3.2 Prueba piloto con un hospedaje real (ENT-001, 2026-12-08); el ajuste del catálogo (v4) va en el change `trim-after-pilot`
 
 ## 4. Observaciones (Instrumento D)
 - [x] 4.1 Formulario de una pantalla desde el detalle del establecimiento; lista en el historial
