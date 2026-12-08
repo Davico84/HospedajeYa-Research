@@ -26,6 +26,7 @@ Rama: `feat/recorte-piloto`. Revisión cerrada e implementada el 2026-12-08.
 - [x] 3.3 Resultados y CSV con las preguntas v4; las entrevistas v3 se siguen leyendo
 - [x] 3.4 Actualizar `catalog.md` a v4
 - [x] 3.5 b2.18 reemplaza b2.16: ¿mismo lugar que las reservas o aparte? (B v5)
+- [x] 3.6 b2.10 sin "Quedan solo en el chat" y solo si b2.1 tiene registro real (B v6)
 
 ## 4. Verificación
 - [ ] 4.1 Entrevista de prueba completa en el celular, medir duración (meta: ≤ 15 min)
