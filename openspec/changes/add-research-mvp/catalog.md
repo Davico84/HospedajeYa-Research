@@ -112,8 +112,8 @@ canales de reserva (repite b2.2), a9 herramientas (repite b2.1), a10 meses de ma
 ### Bloque 7. Reportes
 | id | Pregunta | Tipo / regla |
 |---|---|---|
-| b7.2 | ¿Qué necesita saber todos los días? *(dejar que responda libre)* | múltiple: Ocupación · Ingresos del día · Llegadas y salidas · Pagos pendientes · Limpieza · +Otro |
-| b7.4 | De eso que necesita saber, ¿qué es lo que más le cuesta sacar hoy? | única: opciones marcadas en b7.2 + "Nada, todo lo sé al instante" — `si: b7.2 respondida` *(v4, reemplaza la matriz b7.1)* |
+| b7.2 | Cuando empieza el día, ¿qué es lo primero que revisa o pregunta del hospedaje? *(dejar que responda libre; ayuda con ejemplos)* | múltiple: Ocupación · Ingresos del día · Llegadas y salidas · Pagos pendientes · Limpieza · +Otro |
+| b7.4 | De eso, ¿qué es lo que más le cuesta averiguar? | única: opciones marcadas en b7.2 + "Nada, todo lo sé al instante" — `si: b7.2 respondida` *(v4, reemplaza la matriz b7.1)* |
 | b7.3 | A fin de mes, ¿qué revisa? *(dejar que responda libre)* | múltiple: Ingresos totales · Ocupación · Gastos · Ingresos por medio de pago · Por trabajador · No revisa (exclusivo) · +Otro |
 
 ### Bloque 8. Tecnología y adopción
