@@ -7,6 +7,7 @@ import {
   type GeoPoint,
   type Interview,
   type Observation,
+  type Visit,
 } from '../types/models';
 import { downloadFile } from '../utils/download';
 import { fileStamp } from '../utils/format';
@@ -20,12 +21,13 @@ import type { Question } from '../catalog/types';
 // ---------- Exportación ----------
 
 export async function buildBackup(): Promise<BackupFile> {
-  const [establishments, interviews, observations] = await Promise.all([
+  const [establishments, interviews, observations, visits] = await Promise.all([
     db.establishments.toArray(),
     db.interviews.toArray(),
     db.observations.toArray(),
+    db.visits.toArray(),
   ]);
-  return { app: 'hospedaya-research', schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), establishments, interviews, observations };
+  return { app: 'hospedaya-research', schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), establishments, interviews, observations, visits };
 }
 
 export async function exportJson(): Promise<BackupFile> {
@@ -199,13 +201,31 @@ export function parseObservation(o: Obj): Observation {
   };
 }
 
+export function parseVisit(o: Obj): Visit {
+  const outcome = oneOf(o, 'outcome', ['no_estaba', 'volver', 'no_participa'] as const);
+  const refused = outcome === 'no_participa';
+  return {
+    id: id(o, 'id'),
+    establishmentId: id(o, 'establishmentId'),
+    visitedAt: isoDate(o, 'visitedAt'),
+    outcome,
+    reason: refused ? oneOf(o, 'reason', ['no_da_info', 'sin_tiempo', 'desconfia', 'tiene_sistema', 'otro'] as const, true) : undefined,
+    reasonOther: refused ? optStr(o, 'reasonOther') : undefined,
+    returnAt: refused ? undefined : optIsoDate(o, 'returnAt'),
+    note: optStr(o, 'note'),
+    createdAt: isoDate(o, 'createdAt'),
+    updatedAt: isoDate(o, 'updatedAt'),
+  };
+}
+
 // ---------- Análisis e importación ----------
 
-export type Kind = 'establishments' | 'interviews' | 'observations';
+export type Kind = 'establishments' | 'interviews' | 'observations' | 'visits';
 export const KIND_LABEL: Record<Kind, [string, string]> = {
   establishments: ['establecimiento', 'establecimientos'],
   interviews: ['entrevista', 'entrevistas'],
   observations: ['observación', 'observaciones'],
+  visits: ['visita', 'visitas'],
 };
 
 export interface InvalidRecord {
@@ -226,6 +246,7 @@ export interface ImportAnalysis {
   establishments: KindAnalysis<Establishment>;
   interviews: KindAnalysis<Interview>;
   observations: KindAnalysis<Observation>;
+  visits: KindAnalysis<Visit>;
   invalid: InvalidRecord[];
 }
 
@@ -275,6 +296,8 @@ export async function analyzeImportFile(file: File): Promise<ImportAnalysis> {
   const establishments = dedupe(parseList('establishments', json.establishments, parseEstablishment, invalid));
   const interviews = dedupe(parseList('interviews', json.interviews, parseInterview, invalid));
   const observations = dedupe(parseList('observations', json.observations, parseObservation, invalid));
+  // Los respaldos v1 no traen visitas.
+  const visits = dedupe(parseList('visits', json.visits, parseVisit, invalid));
 
   // Integridad: cada entrevista u observación debe apuntar a un establecimiento del archivo o del dispositivo.
   const knownEst = new Set([...establishments.map((e) => e.id), ...((await db.establishments.toCollection().primaryKeys()) as string[])]);
@@ -286,8 +309,9 @@ export async function analyzeImportFile(file: File): Promise<ImportAnalysis> {
     });
   const linkedInterviews = keepLinked('interviews', interviews);
   const linkedObservations = keepLinked('observations', observations);
+  const linkedVisits = keepLinked('visits', visits);
 
-  const existing = async (table: 'establishments' | 'interviews' | 'observations', ids: string[]) =>
+  const existing = async (table: Kind, ids: string[]) =>
     new Set((await db.table(table).bulkGet(ids)).filter(Boolean).map((r: { id: string }) => r.id));
 
   return {
@@ -295,6 +319,7 @@ export async function analyzeImportFile(file: File): Promise<ImportAnalysis> {
     establishments: { valid: establishments, existing: await existing('establishments', establishments.map((e) => e.id)) },
     interviews: { valid: linkedInterviews, existing: await existing('interviews', linkedInterviews.map((i) => i.id)) },
     observations: { valid: linkedObservations, existing: await existing('observations', linkedObservations.map((o) => o.id)) },
+    visits: { valid: linkedVisits, existing: await existing('visits', linkedVisits.map((v) => v.id)) },
     invalid,
   };
 }
@@ -306,6 +331,7 @@ export interface ImportResult {
   establishments: number;
   interviews: number;
   observations: number;
+  visits: number;
   /** Códigos de establecimiento cambiados porque otro equipo ya los usaba. */
   recoded: number;
 }
@@ -315,9 +341,10 @@ export async function applyImport(a: ImportAnalysis, mode: ImportMode): Promise<
   const establishments = toWrite(a.establishments, mode).map((e) => ({ ...e }));
   const interviews = toWrite(a.interviews, mode);
   const observations = toWrite(a.observations, mode);
+  const visits = toWrite(a.visits, mode);
   let recoded = 0;
 
-  await db.transaction('rw', db.establishments, db.interviews, db.observations, async () => {
+  await db.transaction('rw', [db.establishments, db.interviews, db.observations, db.visits], async () => {
     // Dos dispositivos pueden haber usado el mismo código (EST-001): se reasigna para que siga siendo único.
     const current = await db.establishments.toArray();
     const writeIds = new Set(establishments.map((e) => e.id));
@@ -332,7 +359,8 @@ export async function applyImport(a: ImportAnalysis, mode: ImportMode): Promise<
     await db.establishments.bulkPut(establishments);
     await db.interviews.bulkPut(interviews);
     await db.observations.bulkPut(observations);
+    await db.visits.bulkPut(visits);
   });
 
-  return { establishments: establishments.length, interviews: interviews.length, observations: observations.length, recoded };
+  return { establishments: establishments.length, interviews: interviews.length, observations: observations.length, visits: visits.length, recoded };
 }

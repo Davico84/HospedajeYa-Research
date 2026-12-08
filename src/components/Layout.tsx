@@ -8,7 +8,7 @@ import { UpdatePrompt } from './UpdatePrompt';
 // Máximo 5 destinos en la barra inferior; texto siempre visible además del ícono.
 const NAV: { href: string; label: string; icon: LucideIcon; match: Route['name'][] }[] = [
   { href: paths.home, label: 'Inicio', icon: Home, match: ['home'] },
-  { href: paths.establishments, label: 'Locales', icon: Hotel, match: ['establishments', 'establishmentNew', 'establishmentDetail', 'establishmentEdit', 'observationNew', 'observationEdit'] },
+  { href: paths.establishments, label: 'Locales', icon: Hotel, match: ['establishments', 'establishmentNew', 'establishmentDetail', 'establishmentEdit', 'observationNew', 'observationEdit', 'visitNew', 'visitEdit'] },
   { href: paths.interviews, label: 'Entrevistas', icon: ClipboardList, match: ['interviews', 'interviewNew', 'interviewDetail', 'interviewEdit'] },
   { href: paths.results, label: 'Resultados', icon: BarChart3, match: ['results'] },
   { href: paths.backup, label: 'Respaldo', icon: DatabaseBackup, match: ['backup'] },

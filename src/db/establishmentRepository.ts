@@ -49,13 +49,14 @@ export async function countDependents(id: string): Promise<{ interviews: number;
   return { interviews, observations };
 }
 
-/** Borra el establecimiento junto con sus entrevistas, observaciones y borradores (todo o nada). */
+/** Borra el establecimiento junto con sus entrevistas, observaciones, visitas y borradores (todo o nada). */
 export async function deleteEstablishment(id: string): Promise<void> {
-  await db.transaction('rw', [db.establishments, db.interviews, db.observations, db.drafts], async () => {
+  await db.transaction('rw', [db.establishments, db.interviews, db.observations, db.visits, db.drafts], async () => {
     const interviewIds = (await db.interviews.where('establishmentId').equals(id).primaryKeys()) as string[];
     await db.interviews.bulkDelete(interviewIds);
     const observationIds = (await db.observations.where('establishmentId').equals(id).primaryKeys()) as string[];
     await db.observations.bulkDelete(observationIds);
+    await db.visits.where('establishmentId').equals(id).delete();
     await db.drafts.bulkDelete([
       establishmentDraftKey(id),
       `observation:new:${id}`,

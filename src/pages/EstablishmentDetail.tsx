@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ArrowLeft, ChevronRight, ClipboardList, ClipboardPlus, ExternalLink, Eye, History, NotebookPen, Pencil, Trash2 } from 'lucide-react';
+import { ArrowLeft, ChevronRight, ClipboardList, ClipboardPlus, DoorClosed, DoorOpen, ExternalLink, Eye, History, NotebookPen, Pencil, Trash2 } from 'lucide-react';
 import { Button, Card, LinkButton, PageTitle } from '../components/ui';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { StatusBadge } from '../components/StatusBadge';
@@ -10,6 +10,7 @@ import { db } from '../db/database';
 import { deleteEstablishment, getEstablishment } from '../db/establishmentRepository';
 import { PARKING_OPTIONS, TYPE_OPTIONS, WEBSITE_OPTIONS, labelOf, normalizeParking } from '../catalog/establishment';
 import { categoryLabel } from '../catalog/observation';
+import { outcomeLabel, reasonLabel } from '../catalog/visit';
 import { formatCoords, googleMapsUrl } from '../utils/geo';
 import { formatDateTime, plural } from '../utils/format';
 
@@ -30,17 +31,18 @@ export function EstablishmentDetail({ id }: { id: string }) {
   const toast = useToast();
   const data = useLiveQuery(async () => {
     const e = await getEstablishment(id);
-    const [interviews, observations] = await Promise.all([
+    const [interviews, observations, visits] = await Promise.all([
       db.interviews.where('establishmentId').equals(id).toArray(),
       db.observations.where('establishmentId').equals(id).toArray(),
+      db.visits.where('establishmentId').equals(id).toArray(),
     ]);
-    return { e, interviews, observations };
+    return { e, interviews, observations, visits };
   }, [id]);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
   if (data === undefined) return <p className="text-lg">Cargando…</p>;
-  const { e, interviews, observations } = data;
+  const { e, interviews, observations, visits } = data;
   if (!e) {
     return (
       <Card>
@@ -67,6 +69,20 @@ export function EstablishmentDetail({ id }: { id: string }) {
       icon: Eye,
       title: `Observación · ${categoryLabel(o.category, o.categoryOther)}`,
       detail: o.description.length > 120 ? `${o.description.slice(0, 120)}…` : o.description,
+    })),
+    ...visits.map((v) => ({
+      key: v.id,
+      href: paths.visitEdit(v.id) as string | undefined,
+      at: v.visitedAt,
+      icon: v.outcome === 'no_participa' ? DoorClosed : DoorOpen,
+      title: `Visita · ${outcomeLabel(v.outcome)}`,
+      detail: [
+        reasonLabel(v),
+        v.returnAt && `volver ${formatDateTime(v.returnAt)}`,
+        v.note && (v.note.length > 80 ? `${v.note.slice(0, 80)}…` : v.note),
+      ]
+        .filter(Boolean)
+        .join(' · ') || 'Sin nota',
     })),
   ].sort((a, b) => b.at.localeCompare(a.at));
 
@@ -123,16 +139,19 @@ export function EstablishmentDetail({ id }: { id: string }) {
         <h2 className="flex items-center gap-2 text-xl font-bold">
           <History aria-hidden className="size-6" /> Historial de investigación
         </h2>
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid gap-2 sm:grid-cols-3">
           <LinkButton href={paths.interviewNew(id)} icon={ClipboardPlus} block>
             Nueva entrevista
+          </LinkButton>
+          <LinkButton href={paths.visitNew(id)} icon={DoorOpen} variant="secondary" block>
+            Registrar visita
           </LinkButton>
           <LinkButton href={paths.observationNew(id)} icon={NotebookPen} variant="secondary" block>
             Nueva observación
           </LinkButton>
         </div>
         {history.length === 0 ? (
-          <p className="text-muted">Todavía no hay entrevistas ni observaciones de este establecimiento.</p>
+          <p className="text-muted">Todavía no hay entrevistas, visitas ni observaciones de este establecimiento.</p>
         ) : (
           <ul className="flex flex-col">
             {history.map((h) => {
@@ -183,8 +202,8 @@ export function EstablishmentDetail({ id }: { id: string }) {
         onCancel={() => setConfirmDelete(false)}
       >
         Se eliminará «{e.name}»
-        {interviews.length + observations.length > 0
-          ? ` junto con ${plural(interviews.length, 'entrevista')} y ${observations.length === 1 ? '1 observación' : `${observations.length} observaciones`}`
+        {interviews.length + observations.length + visits.length > 0
+          ? ` junto con ${plural(interviews.length, 'entrevista')}, ${plural(visits.length, 'visita')} y ${observations.length === 1 ? '1 observación' : `${observations.length} observaciones`}`
           : ''}
         . No se puede deshacer: descarga antes un respaldo JSON si tienes dudas.
       </ConfirmDialog>

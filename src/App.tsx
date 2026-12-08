@@ -13,6 +13,7 @@ import { InterviewNew } from './pages/InterviewNew';
 import { Interviews } from './pages/Interviews';
 import { ObservationForm } from './pages/ObservationForm';
 import { Results } from './pages/Results';
+import { VisitForm } from './pages/VisitForm';
 
 export default function App() {
   const route = useHashRoute();
@@ -51,6 +52,12 @@ export default function App() {
       break;
     case 'observationEdit':
       page = <ObservationForm key={route.id} id={route.id} />;
+      break;
+    case 'visitNew':
+      page = <VisitForm key={`new-${route.establishmentId}`} establishmentId={route.establishmentId} />;
+      break;
+    case 'visitEdit':
+      page = <VisitForm key={route.id} id={route.id} />;
       break;
     case 'results':
       page = <Results />;

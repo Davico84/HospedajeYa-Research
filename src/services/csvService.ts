@@ -3,9 +3,10 @@ import { INSTRUMENTS, ROLE_OPTIONS, CONSENT_OPTIONS } from '../catalog';
 import { formatAnswer } from '../catalog/format';
 import { PARKING_OPTIONS, STATUS_OPTIONS, TYPE_OPTIONS, WEBSITE_OPTIONS, labelOf, normalizeParking } from '../catalog/establishment';
 import { categoryLabel } from '../catalog/observation';
+import { outcomeLabel, reasonLabel } from '../catalog/visit';
 import { otherKey, type InstrumentDef, type Question } from '../catalog/types';
 import { openAnswers } from './statsService';
-import type { Establishment, InstrumentId, Interview, Observation } from '../types/models';
+import type { Establishment, InstrumentId, Interview, Observation, Visit } from '../types/models';
 import { downloadFile } from '../utils/download';
 import { fileStamp } from '../utils/format';
 import { buildZip } from '../utils/zip';
@@ -149,6 +150,18 @@ function observationColumns(o: CsvOptions, est: Map<string, Establishment>): Col
   ];
 }
 
+function visitColumns(o: CsvOptions, est: Map<string, Establishment>): Column<Visit>[] {
+  return [
+    ['Código establecimiento', (x) => est.get(x.establishmentId)?.code],
+    ...(o.codesOnly ? [] : ([['Establecimiento', (x) => est.get(x.establishmentId)?.name]] as Column<Visit>[])),
+    ['Fecha y hora', (x) => localDateTime(x.visitedAt)],
+    ['Resultado', (x) => outcomeLabel(x.outcome)],
+    ['Motivo', (x) => reasonLabel(x)],
+    ['Volver', (x) => (x.returnAt ? localDateTime(x.returnAt) : undefined)],
+    ['Nota', (x) => x.note],
+  ];
+}
+
 // ---------- Respuestas abiertas (formato largo) ----------
 
 interface OpenRow {
@@ -203,7 +216,7 @@ const OPEN_COLUMNS: Column<OpenRow>[] = [
 
 // ---------- Archivos ----------
 
-export type CsvFileId = 'establecimientos' | 'entrevistas-B' | 'entrevistas-C' | 'observaciones' | 'respuestas-abiertas';
+export type CsvFileId = 'establecimientos' | 'entrevistas-B' | 'entrevistas-C' | 'observaciones' | 'visitas' | 'respuestas-abiertas';
 
 export interface CsvFile {
   id: CsvFileId;
@@ -215,9 +228,9 @@ export interface CsvFile {
 const byCode = <T extends { establishmentId: string }>(est: Map<string, Establishment>) => (a: T, b: T) =>
   (est.get(a.establishmentId)?.code ?? '').localeCompare(est.get(b.establishmentId)?.code ?? '');
 
-/** Genera los cinco CSV a partir de los datos (función pura: se prueba sin IndexedDB). */
+/** Genera los seis CSV a partir de los datos (función pura: se prueba sin IndexedDB). */
 export function buildCsvFiles(
-  data: { establishments: Establishment[]; interviews: Interview[]; observations: Observation[] },
+  data: { establishments: Establishment[]; interviews: Interview[]; observations: Observation[]; visits?: Visit[] },
   o: CsvOptions,
   stamp = fileStamp(),
 ): CsvFile[] {
@@ -227,6 +240,7 @@ export function buildCsvFiles(
   const establishments = [...data.establishments].sort((a, b) => a.code.localeCompare(b.code));
   const interviews = [...data.interviews].sort((a, b) => a.code.localeCompare(b.code));
   const observations = [...data.observations].sort((a, b) => byCode(est)(a, b) || a.observedAt.localeCompare(b.observedAt));
+  const visits = [...(data.visits ?? [])].sort((a, b) => byCode(est)(a, b) || a.visitedAt.localeCompare(b.visitedAt));
   const suffix = o.codesOnly ? '_codigos' : '';
   const file = (id: CsvFileId, rows: number, content: string): CsvFile => ({ id, name: `hospedaya_${id}${suffix}_${stamp}.csv`, rows, content });
 
@@ -237,18 +251,20 @@ export function buildCsvFiles(
     files.push(file(`entrevistas-${id}`, list.length, toCsv(interviewColumns(def, o, est), list, o.sep)));
   }
   files.push(file('observaciones', observations.length, toCsv(observationColumns(o, est), observations, o.sep)));
+  files.push(file('visitas', visits.length, toCsv(visitColumns(o, est), visits, o.sep)));
   const open = openRows(interviews, est);
   files.push(file('respuestas-abiertas', open.length, toCsv(OPEN_COLUMNS, open, o.sep)));
   return files;
 }
 
 async function loadAll() {
-  const [establishments, interviews, observations] = await Promise.all([
+  const [establishments, interviews, observations, visits] = await Promise.all([
     db.establishments.toArray(),
     db.interviews.toArray(),
     db.observations.toArray(),
+    db.visits.toArray(),
   ]);
-  return { establishments, interviews, observations };
+  return { establishments, interviews, observations, visits };
 }
 
 export async function exportCsv(id: CsvFileId, o: CsvOptions): Promise<CsvFile> {
@@ -257,7 +273,7 @@ export async function exportCsv(id: CsvFileId, o: CsvOptions): Promise<CsvFile> 
   return f;
 }
 
-/** Los cinco CSV en un solo ZIP: una descarga en vez de cinco (en el celular cada una pide permiso). */
+/** Los seis CSV en un solo ZIP: una descarga en vez de seis (en el celular cada una pide permiso). */
 export async function exportCsvZip(o: CsvOptions): Promise<CsvFile[]> {
   const stamp = fileStamp();
   const files = buildCsvFiles(await loadAll(), o, stamp);
