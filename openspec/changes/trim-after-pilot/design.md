@@ -50,7 +50,7 @@ Quedan 5 preguntas, más 2 solo para quien usa software:
   con adelanto se revisa en B5 (b5.6).
 - Quitar b2.4, b2.9, b2.11, b2.12, b2.14.
 - Agregar b2.16 (dónde registran al huésped que llega) y b2.17 (qué datos le piden), iguales a c3 y
-  c4: cuando el dueño atiende todo no hay recepcionista y la entrevista C no se hace, así que sin
+  c4 (b2.16 se reemplazó luego por b2.18, ver abajo): cuando el dueño atiende todo no hay recepcionista y la entrevista C no se hace, así que sin
   ellas el check-in quedaría sin datos (decidido al implementar, 2026-12-08).
 
 ## B3 — Habitaciones · Decidido (2026-12-08)
@@ -197,3 +197,10 @@ Mismo criterio que en B; se quita lo que en B ya se quitó. Aún sin entrevistas
   muestran ni se exportan al CSV. Si se edita y vuelve a completar una entrevista v3, pasa a v4 y esas
   respuestas se eliminan.
 - Los campos quitados de la ficha quedan opcionales en el modelo y se conservan al editar.
+
+## Ajuste posterior (B v5, 2026-12-08)
+- b2.18 reemplaza a b2.16: "Cuando llega el huésped, ¿lo anotan en el mismo lugar que las reservas o
+  en otro?" · En el mismo lugar que las reservas · En un libro o cuaderno de registro aparte · Ficha
+  impresa · Excel · Software · +Otro. Justo después de b2.1 sonaba a repetir la pregunta; lo que
+  decide el MVP es si llevan uno o dos registros (si son dos, el sistema debe convertir la reserva en
+  registro de llegada sin volver a escribir). Id nuevo porque cambian las opciones.

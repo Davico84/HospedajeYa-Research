@@ -9,14 +9,13 @@ import {
   DAILY_INFO,
   GUEST_DATA,
   GUEST_DATA_HELP,
-  GUEST_RECORD,
   INVOICE_REQUESTS,
   NOT_KNOWN,
   OTHER,
   PEOPLE,
 } from './options';
 
-/** Instrumento B: propietario o administrador (≈15 min). Ver catalog.md (v4). */
+/** Instrumento B: propietario o administrador (≈15 min). Ver catalog.md (v5). */
 
 const o = (value: string, label: string): Option => ({ value, label });
 
@@ -73,7 +72,7 @@ export function suggestProblems(a: Record<string, unknown>): string[] {
 export const instrumentB: InstrumentDef = {
   id: 'B',
   title: 'Entrevista a propietario o administrador',
-  version: 4,
+  version: 5,
   blocks: [
     {
       id: 'b1',
@@ -103,7 +102,20 @@ export const instrumentB: InstrumentDef = {
           otherValue: OTHER,
           showIf: { q: 'b2.2', includes: ['llamada', 'whatsapp'] },
         },
-        { id: 'b2.16', type: 'single', label: 'Cuando llega un huésped, ¿dónde lo registran?', options: GUEST_RECORD, otherValue: OTHER },
+        {
+          id: 'b2.18',
+          type: 'single',
+          label: 'Cuando llega el huésped, ¿lo anotan en el mismo lugar que las reservas o en otro?',
+          options: [
+            o('mismo', 'En el mismo lugar que las reservas'),
+            o('libro', 'En un libro o cuaderno de registro aparte'),
+            o('ficha', 'Ficha impresa'),
+            o('excel', 'Excel'),
+            o('software', 'Software'),
+            o(OTHER, 'Otro'),
+          ],
+          otherValue: OTHER,
+        },
         { id: 'b2.17', type: 'multi', label: '¿Qué datos le piden al huésped?', help: GUEST_DATA_HELP, options: GUEST_DATA, otherValue: OTHER },
         { id: 'b2.13', type: 'text', label: '¿Qué sistema usan?', showIf: { q: 'b2.1', includes: ['software'] } },
         {

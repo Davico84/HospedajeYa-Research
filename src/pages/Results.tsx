@@ -22,7 +22,7 @@ const VIEWS: { value: View; label: string }[] = [
 /** Indicadores que pide el catálogo (sección «Resultados»), en ese orden. */
 const SUMMARY: { title: string; items: string[] }[] = [
   { title: 'Tamaño', items: ['B:b1.0'] },
-  { title: 'Cómo registran las reservas', items: ['B:b2.1', 'C:c1b', 'B:b2.10'] },
+  { title: 'Cómo registran las reservas', items: ['B:b2.1', 'C:c1b', 'B:b2.10', 'B:b2.18'] },
   { title: 'Problemas', items: ['B:b9.1', 'B:b9.2', 'C:c10', 'C:c11'] },
   { title: 'Frecuencia de incidentes', items: ['B:b2.5', 'B:b4.8', 'B:b5.11', 'B:b6.7'] },
   { title: 'Tarifas', items: ['B:b4.9', 'B:b4.10', 'B:b4.4'] },

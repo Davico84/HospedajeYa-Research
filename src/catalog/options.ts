@@ -50,7 +50,7 @@ export const AVAILABILITY_CHECK: Option[] = [
   o(OTHER, 'Otro'),
 ];
 
-/** Dónde registran al huésped que llega (b2.16, c3). */
+/** Dónde registra al huésped que llega (c3). */
 export const GUEST_RECORD: Option[] = [
   o('libro', 'Cuaderno o libro de registro'),
   o('excel', 'Excel'),
