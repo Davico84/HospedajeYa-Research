@@ -219,3 +219,9 @@ Mismo criterio que en B; se quita lo que en B ya se quitó. Aún sin entrevistas
 - "Partiendo de su precio normal, ¿lo negocian con el cliente?" costaba formularla en campo. Pasa a
   "Si un cliente le pide una rebaja, ¿se la hacen?" (No, el precio es fijo · A veces · Casi siempre)
   con ejemplos en la ayuda. Mismos valores de opción: no cambia la versión del catálogo.
+
+## Ajuste de texto (b7.2 y b7.4, 2026-12-08)
+- "¿Qué necesita saber todos los días?" era abstracta: no remitía a nada concreto. Pasa a "Cuando
+  empieza el día, ¿qué es lo primero que revisa o pregunta del hospedaje?", con ejemplos en la ayuda
+  (cuartos ocupados, quién llega o se va, cuánto se cobró ayer, quién debe). b7.4 pasa a "De eso,
+  ¿qué es lo que más le cuesta averiguar?". Mismas opciones: no cambia la versión del catálogo.
