@@ -1,7 +1,10 @@
 # Catálogo de preguntas y reglas condicionales
 
-Versión vigente: **Ficha v4 · B v4 · C v4**. Las entrevistas guardan la versión con la que se completaron.
+Versión vigente: **Ficha v4 · B v5 · C v4**. Las entrevistas guardan la versión con la que se completaron.
 
+- **B v5 (2026-12-08):** b2.18 reemplaza a b2.16. Preguntar dónde registran la llegada justo
+  después de dónde anotan las reservas sonaba repetido; ahora pregunta si es el mismo lugar o uno
+  aparte, que es lo que decide si el MVP convierte la reserva en registro de llegada.
 - **v4 (2026-12-08):** recorte tras la primera entrevista real (change `trim-after-pilot`, con el
   motivo de cada decisión en su `design.md`). La ficha solo pide lo observable desde fuera; B pasa
   de ≈25–35 a ≈15 min y C de ≈10 a ≈7 min. Las preguntas que cambian de tipo llevan id nuevo
@@ -65,7 +68,7 @@ canales de reserva (repite b2.2), a9 herramientas (repite b2.1), a10 meses de ma
 | b2.3 | ¿Cómo saben qué habitaciones están libres? | única: DISPON |
 | b2.5 | ¿Les ha pasado que dieron la misma habitación a dos clientes? | frecuencia: FREC |
 | b2.10 | Las reservas que llegan por WhatsApp o llamada, ¿cuándo las anotan? | única: De inmediato · Al final del día · Cuando llega el huésped · Quedan solo en el chat · +Otro — `si: b2.2 ∋ Llamada o WhatsApp` |
-| b2.16 | Cuando llega un huésped, ¿dónde lo registran? | única: Cuaderno o libro de registro · Excel · Software · Ficha impresa · +Otro *(v4, = c3: cuando no hay recepcionista, C no se hace)* |
+| b2.18 | Cuando llega el huésped, ¿lo anotan en el mismo lugar que las reservas o en otro? | única: En el mismo lugar que las reservas · En un libro o cuaderno de registro aparte · Ficha impresa · Excel · Software · +Otro *(v5, reemplaza b2.16 de v4: cuando no hay recepcionista, C no se hace)* |
 | b2.17 | ¿Qué datos le piden al huésped? | múltiple: Nombre · Documento de identidad · Teléfono · Procedencia · Placa del vehículo · +Otro *(v4, = c4; solo qué se pide, nunca el dato)* |
 | b2.13 | ¿Qué sistema usan? | texto — `si: b2.1 ∋ Software` |
 | b2.15 | ¿Qué no le gusta o qué le falta? | múltiple: Caro · Complicado · Necesita internet · No permite cambiar habitaciones o camas · Faltan reportes · Mal soporte · +Otro · +nota — `si: b2.1 ∋ Software` |
@@ -150,7 +153,7 @@ Duración estimada con las reglas aplicadas: 30–40 preguntas visibles, casi to
 | c0.1\* / c0.2\* | Perfil (Recepcionista · Operario · +Otro) / Consentimiento | igual que en B |
 | c1a\* / c1b\* | ¿Por dónde le llegan las reservas? / ¿Dónde las anota? | múltiple canales (b2.2) / múltiple REGISTRO |
 | c2 | ¿Cómo sabe qué habitaciones están libres? | única: DISPON |
-| c3 | Cuando llega un huésped, ¿dónde lo registra? | única (b2.16) |
+| c3 | Cuando llega un huésped, ¿dónde lo registra? | única: Cuaderno o libro de registro · Excel · Software · Ficha impresa · +Otro |
 | c4 | ¿Qué datos le pide al huésped? | múltiple (b2.17) *(solo qué se pide; nunca el dato)* |
 | c5b | ¿Los huéspedes piden factura? | única: PIDEN FACTURA |
 | c10\* | ¿Qué parte de su trabajo le cuesta más? | múltiple: Tomar reservas · Ver disponibilidad · Check-in · Cobros y saldos · Consumos · Cambios de habitación · Coordinar limpieza · Entrega de turno · Cuadre de caja · Ninguna · +Otro · +nota |
@@ -166,7 +169,7 @@ Evidencia o ejemplo (largo, solo texto) · Comentarios (largo). Aviso fijo: "No 
 documentos ni datos de huéspedes".
 
 ## Resultados (qué se calcula)
-Tamaño (b1.0) · Métodos de registro (b2.1, c1b, b2.10) · Problemas presentes y prioritarios (b9.1,
+Tamaño (b1.0) · Métodos de registro (b2.1, c1b, b2.10, b2.18) · Problemas presentes y prioritarios (b9.1,
 b9.2, c10, c11) · Frecuencia de dobles reservas, tarifas mal cobradas, olvidos de cobro y diferencias
 de caja (b2.5, b4.8, b5.11, b6.7) · Tarifas (b4.9, b4.10, b4.4) · Pagos (b5.1, b5.2, b5.6) ·
 Comprobantes (b5.12, b5.13, b5.14, c5b, b9.12) · Cargos extra y cambios de habitación (b3.9, b5.8,
