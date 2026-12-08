@@ -1,28 +1,24 @@
-import { BedDouble, CalendarDays, ChartColumn, Handshake, RefreshCw, Smartphone, Tag, Users, Wallet } from 'lucide-react';
+import { BedDouble, CalendarDays, ChartColumn, ClipboardCheck, Handshake, RefreshCw, Smartphone, Tag, Users, Wallet } from 'lucide-react';
 import type { InstrumentDef, Question } from './types';
+import { happened as occurred } from './rules';
 import type { Option } from '../utils/options';
 import {
   AVAILABILITY_CHECK,
   BOOKING_CHANNELS,
   BOOKING_RECORD,
-  CLEANING_NOTICE,
   DAILY_INFO,
-  DEPOSIT_RECORD,
-  EXTRAS_RECORD,
+  GUEST_DATA,
+  GUEST_DATA_HELP,
+  GUEST_RECORD,
   INVOICE_REQUESTS,
   NOT_KNOWN,
   OTHER,
   PEOPLE,
-  ROOM_MOVE_RECORD,
-  SHIFT_HANDOVER,
 } from './options';
 
-/** Instrumento B: propietario o administrador (≈25–35 min). Ver catalog.md. */
+/** Instrumento B: propietario o administrador (≈15 min). Ver catalog.md (v4). */
 
 const o = (value: string, label: string): Option => ({ value, label });
-/** Ocurrió al menos una vez (excluye "Nunca" y "No sabe"). */
-const happened = (q: string) => ({ q, notIn: ['nunca', NOT_KNOWN] });
-const notNever = (q: string) => ({ q, notIn: ['nunca'] });
 
 const SOFTWARE_LIMITS: Option[] = [
   o('caro', 'Caro'),
@@ -49,123 +45,56 @@ export const PROBLEMS: Option[] = [
   o(OTHER, 'Otro'),
 ];
 
-const YES_SOMETIMES_NO: Option[] = [o('si', 'Sí'), o('a_veces', 'A veces'), o('no', 'No')];
 const ALWAYS_SOMETIMES_NEVER: Option[] = [o('siempre', 'Siempre'), o('a_veces', 'A veces'), o('nunca', 'Nunca')];
 
 const b6: Question[] = [
-  { id: 'b6.2', type: 'single', label: 'Al cambiar de turno, ¿se pasan la información?', options: SHIFT_HANDOVER },
-  {
-    id: 'b6.3',
-    type: 'multi',
-    label: '¿Cómo se avisan qué habitaciones están ocupadas y qué reservas están por llegar?',
-    options: [o('cuaderno', 'Cuaderno'), o('pizarra', 'Pizarra'), o('whatsapp', 'WhatsApp'), o('verbal', 'De palabra'), o('software', 'Software'), o(OTHER, 'Otro')],
-    otherValue: OTHER,
-  },
-  {
-    id: 'b6.4',
-    type: 'single',
-    label: '¿Cómo se entrega el dinero del turno?',
-    options: [o('contando', 'Contando con el siguiente turno'), o('sin_contar', 'Se entrega sin contar'), o('directo', 'Va directo al propietario (Yape/Plin)'), o(OTHER, 'Otro')],
-    otherValue: OTHER,
-  },
   { id: 'b6.5', type: 'single', label: '¿Cada cuánto cuadran la caja?', options: [o('turno', 'Cada turno'), o('diario', 'Diario'), o('ocasional', 'Ocasional'), o('nunca', 'Nunca')] },
-  {
-    id: 'b6.6',
-    type: 'single',
-    label: '¿Quién revisa lo que se hizo en el turno anterior?',
-    options: [o('propietario', 'Propietario'), o('administrador', 'Administrador'), o('siguiente', 'El siguiente recepcionista'), o('nadie', 'Nadie')],
-  },
   { id: 'b6.7', type: 'frequency', label: '¿Les ha faltado o sobrado dinero al cuadrar la caja?' },
-  {
-    id: 'b6.8',
-    type: 'multi',
-    label: 'Cuando pasa, ¿cómo averiguan qué ocurrió?',
-    options: [o('registro', 'Revisan el registro'), o('yape', 'Revisan Yape/Plin'), o('preguntan', 'Preguntan al trabajador'), o('no', 'No se investiga'), o(OTHER, 'Otro')],
-    otherValue: OTHER,
-    showIf: happened('b6.7'),
-  },
 ];
+
+/** Lo que más le cuesta saber (b7.4) → problema sugerido en el cierre. */
+const HARD_TO_KNOW: Record<string, string> = { ocupacion: 'disponibilidad', limpieza: 'limpieza' };
+
+/** Problemas que se desprenden de las respuestas: se precargan en b9.1 para revisarlos. */
+export function suggestProblems(a: Record<string, unknown>): string[] {
+  const out: string[] = [];
+  const add = (p: string) => out.includes(p) || out.push(p);
+  const v = (id: string) => a[id] as Parameters<typeof occurred>[0];
+  if (occurred(v('b2.5'))) add('dobles_reservas');
+  if (v('b2.10') === 'solo_chat') add('reservas_perdidas');
+  if (occurred(v('b4.8'))) add('tarifas');
+  if (occurred(v('b5.11'))) add('sin_cobrar');
+  if (occurred(v('b6.7'))) add('caja');
+  const hard = a['b7.4'];
+  if (typeof hard === 'string' && hard !== 'nada') add(HARD_TO_KNOW[hard] ?? 'reportes');
+  return out;
+}
 
 export const instrumentB: InstrumentDef = {
   id: 'B',
   title: 'Entrevista a propietario o administrador',
-  version: 3,
+  version: 4,
   blocks: [
     {
       id: 'b1',
       short: 'Contexto',
       title: '1. Contexto',
       icon: Users,
-      establishmentSummary: true,
       questions: [
+        { id: 'b1.0', type: 'number', label: '¿Cuántas habitaciones tienen?', min: 1, max: 999 },
         { id: 'b1.1', type: 'multi', label: '¿Quién se encarga de las reservas?', options: PEOPLE, otherValue: OTHER, required: true },
-        { id: 'b1.2', type: 'multi', label: '¿Quién recibe y despide a los huéspedes?', options: PEOPLE, otherValue: OTHER },
-        {
-          id: 'b1.4',
-          type: 'multi',
-          label: '¿Cómo se organizan cuando hay más movimiento?',
-          options: [o('temporal', 'Personal temporal'), o('familia', 'Ayuda familiar'), o('turnos_largos', 'Turnos más largos'), o('nada', 'No cambia nada'), o(OTHER, 'Otro')],
-          exclusive: ['nada'],
-          otherValue: OTHER,
-          note: 'Nota sobre los días de más movimiento',
-        },
       ],
     },
     {
       id: 'b2',
       short: 'Reservas',
-      title: '2. Reservas y disponibilidad',
+      title: '2. Reservas y llegada del huésped',
       icon: CalendarDays,
       questions: [
         { id: 'b2.1', type: 'multi', label: '¿Dónde anotan las reservas?', options: BOOKING_RECORD, otherValue: OTHER, required: true },
         { id: 'b2.2', type: 'multi', label: '¿Por dónde les llegan las reservas?', options: BOOKING_CHANNELS, otherValue: OTHER, required: true },
         { id: 'b2.3', type: 'single', label: '¿Cómo saben qué habitaciones están libres?', options: AVAILABILITY_CHECK, otherValue: OTHER },
-        {
-          id: 'b2.4',
-          type: 'single',
-          label: '¿Diferencian las reservas confirmadas de las que todavía no lo están?',
-          options: [o('marca', 'Sí, con una marca o estado'), o('solo_adelanto', 'Solo anotan las que tienen adelanto'), o('no', 'No las distinguen'), o(NOT_KNOWN, 'No sabe')],
-        },
         { id: 'b2.5', type: 'frequency', label: '¿Les ha pasado que dieron la misma habitación a dos clientes?' },
-        {
-          id: 'b2.6',
-          type: 'single',
-          label: '¿Cuándo fue la última vez?',
-          options: [o('mes', 'Último mes'), o('semestre', 'Últimos 6 meses'), o('antes', 'Hace más de 6 meses'), o('no_recuerda', 'No recuerda')],
-          showIf: happened('b2.5'),
-        },
-        {
-          id: 'b2.7',
-          type: 'multi',
-          label: '¿Qué pasó después?',
-          options: [
-            o('reubicaron', 'Reubicaron en otra habitación'),
-            o('otro_hospedaje', 'Enviaron a otro hospedaje'),
-            o('devolucion', 'Devolvieron dinero'),
-            o('descuento', 'Descuento'),
-            o('queja', 'Queja o mala reseña'),
-            o('ninguna', 'Sin consecuencia'),
-            o(OTHER, 'Otro'),
-          ],
-          exclusive: ['ninguna'],
-          otherValue: OTHER,
-          note: 'Detalle de la última vez',
-          showIf: happened('b2.5'),
-        },
-        {
-          id: 'b2.8',
-          type: 'single',
-          label: 'Cuando alguien cancela, ¿qué hacen con lo anotado?',
-          options: [o('tachan', 'Tachan o borran'), o('marcan', 'La marcan como cancelada'), o('no', 'No la registran'), o(OTHER, 'Otro')],
-          otherValue: OTHER,
-        },
-        {
-          id: 'b2.9',
-          type: 'single',
-          label: 'Si un cliente cambia de fecha, ¿cómo lo anotan?',
-          options: [o('corrigen', 'Corrigen el registro'), o('nueva', 'Anotan otra reserva'), o('chat', 'Solo queda en WhatsApp'), o(OTHER, 'Otro')],
-          otherValue: OTHER,
-        },
         {
           id: 'b2.10',
           type: 'single',
@@ -174,22 +103,9 @@ export const instrumentB: InstrumentDef = {
           otherValue: OTHER,
           showIf: { q: 'b2.2', includes: ['llamada', 'whatsapp'] },
         },
-        {
-          id: 'b2.11',
-          type: 'frequency',
-          label: '¿Cada cuánto se equivocan al anotar una reserva?',
-          showIf: { q: 'b2.1', includes: ['cuaderno', 'excel', 'chat_whatsapp', 'calendario', 'memoria'] },
-        },
-        {
-          id: 'b2.12',
-          type: 'multi',
-          label: '¿Qué tipo de errores?',
-          options: [o('fecha', 'Fecha mal anotada'), o('habitacion', 'Habitación equivocada'), o('no_anotada', 'Reserva no anotada'), o('ilegible', 'Letra ilegible o datos incompletos'), o(OTHER, 'Otro')],
-          otherValue: OTHER,
-          showIf: happened('b2.11'),
-        },
+        { id: 'b2.16', type: 'single', label: 'Cuando llega un huésped, ¿dónde lo registran?', options: GUEST_RECORD, otherValue: OTHER },
+        { id: 'b2.17', type: 'multi', label: '¿Qué datos le piden al huésped?', help: GUEST_DATA_HELP, options: GUEST_DATA, otherValue: OTHER },
         { id: 'b2.13', type: 'text', label: '¿Qué sistema usan?', showIf: { q: 'b2.1', includes: ['software'] } },
-        { id: 'b2.14', type: 'text', label: '¿Qué le gusta de ese sistema?', showIf: { q: 'b2.1', includes: ['software'] } },
         {
           id: 'b2.15',
           type: 'multi',
@@ -204,83 +120,37 @@ export const instrumentB: InstrumentDef = {
     {
       id: 'b3',
       short: 'Cuartos',
-      title: '3. Habitaciones y flexibilidad',
+      title: '3. Habitaciones',
       icon: BedDouble,
       questions: [
-        { id: 'b3.1', type: 'frequency', label: '¿Cada cuánto les piden una cama extra o juntar o separar camas?' },
         {
-          id: 'b3.2',
-          type: 'multi',
-          label: '¿Qué hacen cuando se lo piden?',
-          options: [o('cama_extra', 'Agregan cama o colchón'), o('juntan', 'Juntan o separan camas'), o('doble_triple', 'Convierten doble en triple'), o('cambian', 'Cambian de habitación'), o('no_se_puede', 'No se puede'), o(OTHER, 'Otro')],
-          otherValue: OTHER,
-          showIf: notNever('b3.1'),
-        },
-        {
-          id: 'b3.3',
+          id: 'b3.9',
           type: 'single',
-          label: '¿Cómo cobran ese cambio?',
-          options: [o('fijo', 'Monto fijo por cama adicional'), o('negocia', 'Se negocia en cada caso'), o('mismo', 'Mismo precio'), o(OTHER, 'Otro')],
-          otherValue: OTHER,
-          showIf: notNever('b3.1'),
+          label: 'Cuando les piden una cama extra o juntar camas, ¿cobran aparte?',
+          options: [o('no_piden', 'No se lo piden'), o('si', 'Sí, cobran aparte'), o('no', 'No, mismo precio'), o('a_veces', 'A veces')],
         },
-        { id: 'b3.4', type: 'single', label: '¿Cómo le avisan a limpieza?', options: CLEANING_NOTICE, otherValue: OTHER, showIf: notNever('b3.1') },
         { id: 'b3.5', type: 'frequency', label: '¿Cada cuánto un huésped pide cambiarse de habitación?' },
-        { id: 'b3.6', type: 'single', label: '¿Cómo se aseguran de que la otra habitación esté libre?', options: AVAILABILITY_CHECK, otherValue: OTHER, showIf: notNever('b3.5') },
-        { id: 'b3.7', type: 'single', label: 'Si se cambia de habitación, ¿le cambian el precio?', options: ALWAYS_SOMETIMES_NEVER, showIf: notNever('b3.5') },
-        { id: 'b3.8', type: 'single', label: '¿Anotan ese cambio en algún lado?', options: ROOM_MOVE_RECORD, showIf: notNever('b3.5') },
       ],
     },
     {
       id: 'b4',
       short: 'Tarifas',
-      title: '4. Tarifas y negociación',
+      title: '4. Tarifas',
       icon: Tag,
       questions: [
         {
-          id: 'b4.1',
-          type: 'multi',
-          label: '¿Cómo deciden cuánto cobrar por habitación?',
-          options: [o('lista', 'Lista fija'), o('competencia', 'Según la competencia'), o('temporada', 'Según temporada'), o('cliente', 'Según el cliente o la negociación'), o(OTHER, 'Otro')],
-          otherValue: OTHER,
+          id: 'b4.9',
+          type: 'single',
+          label: 'Partiendo de su precio normal, ¿lo negocian con el cliente?',
+          options: [o('no', 'No, siempre se cobra el precio normal'), o('a_veces', 'A veces dan rebaja'), o('casi_siempre', 'Casi siempre se negocia')],
         },
-        { id: 'b4.2', type: 'single', label: '¿Tienen una lista de precios?', options: [o('escritas', 'Sí, escrita o publicada'), o('memoria', 'Sí, de memoria'), o('no', 'No')] },
-        {
-          id: 'b4.3',
-          type: 'matrix',
-          label: '¿Cambian los precios según la fecha?',
-          rows: [o('temporada', 'En temporada alta'), o('fin_semana', 'Los fines de semana')],
-          options: YES_SOMETIMES_NO,
-        },
+        { id: 'b4.10', type: 'yesno', label: '¿Suben los precios en verano?' },
         {
           id: 'b4.4',
           type: 'multi',
           label: 'Si el cliente pide rebaja, ¿quién puede dársela?',
-          options: [o('propietario', 'Solo el propietario'), o('administrador', 'Administrador'), o('recepcionista', 'Recepcionista'), o('cualquiera', 'Cualquiera'), o('no_se_negocia', 'No se negocia')],
-          exclusive: ['no_se_negocia'],
-        },
-        {
-          id: 'b4.5',
-          type: 'single',
-          label: 'Cuando hay rebaja, ¿dónde queda anotado el precio final?',
-          options: [o('reserva', 'Se anota con la reserva'), o('comprobante', 'Solo en el comprobante'), o('no', 'No se anota'), o(OTHER, 'Otro')],
-          otherValue: OTHER,
-          showIf: { q: 'b4.4', notIn: ['no_se_negocia'] },
-        },
-        {
-          id: 'b4.6',
-          type: 'multi',
-          label: '¿A quiénes les hacen descuento?',
-          options: [o('larga', 'Estadía larga'), o('frecuentes', 'Clientes frecuentes'), o('grupos', 'Grupos'), o('baja', 'Temporada baja'), o('no', 'No dan descuentos'), o(OTHER, 'Otro')],
-          exclusive: ['no'],
-          otherValue: OTHER,
-        },
-        {
-          id: 'b4.7',
-          type: 'single',
-          label: '¿Cómo se asegura de que cobren el precio correcto?',
-          options: [o('diario', 'El propietario revisa a diario'), o('ocasional', 'Revisión ocasional'), o('confia', 'Confía en el trabajador'), o('no', 'No lo controla')],
-          showIf: { q: 'b4.4', includes: ['recepcionista', 'cualquiera'] },
+          options: [o('propietario', 'Solo el propietario'), o('administrador', 'Administrador'), o('recepcionista', 'Recepcionista'), o('cualquiera', 'Cualquiera')],
+          showIf: { q: 'b4.9', notIn: ['no'] },
         },
         {
           id: 'b4.8',
@@ -293,7 +163,7 @@ export const instrumentB: InstrumentDef = {
     {
       id: 'b5',
       short: 'Pagos',
-      title: '5. Pagos y dinero',
+      title: '5. Pagos y comprobantes',
       icon: Wallet,
       questions: [
         {
@@ -305,46 +175,14 @@ export const instrumentB: InstrumentDef = {
           required: true,
         },
         { id: 'b5.2', type: 'single', label: '¿Piden adelanto para separar la habitación?', options: ALWAYS_SOMETIMES_NEVER },
-        { id: 'b5.3', type: 'single', label: '¿Dónde anotan los adelantos?', options: DEPOSIT_RECORD, otherValue: OTHER, showIf: notNever('b5.2') },
-        {
-          id: 'b5.4',
-          type: 'multi',
-          label: 'Cuando llega un pago, ¿cómo saben de qué reserva es?',
-          options: [o('nombre', 'Nombre del pagador'), o('captura', 'Captura enviada por el cliente'), o('monto', 'Por el monto'), o('preguntan', 'Le preguntan al cliente'), o('no', 'No lo identifican'), o(OTHER, 'Otro')],
-          otherValue: OTHER,
-          showIf: notNever('b5.2'),
-        },
-        {
-          id: 'b5.5',
-          type: 'single',
-          label: 'Cuando alguien les queda debiendo, ¿cómo se acuerdan de cobrarle?',
-          options: [o('registro', 'Anotados en el registro'), o('checkout', 'Se calculan al check-out'), o('memoria', 'De memoria'), o(OTHER, 'Otro')],
-          otherValue: OTHER,
-          showIf: notNever('b5.2'),
-        },
         {
           id: 'b5.6',
           type: 'single',
           label: 'Si un cliente cancela y ya dio adelanto, ¿qué hacen?',
           options: [o('todo', 'Devuelven todo'), o('parte', 'Devuelven una parte'), o('nada', 'No devuelven'), o('otra_fecha', 'Lo guardan para otra fecha'), o('depende', 'Depende'), o('no_paso', 'No ha pasado')],
-          showIf: notNever('b5.2'),
-        },
-        {
-          id: 'b5.7',
-          type: 'multi',
-          label: '¿Cómo devuelven el dinero?',
-          options: [o('yape_plin', 'Yape / Plin'), o('efectivo', 'Efectivo'), o('transferencia', 'Transferencia')],
-          showIf: { q: 'b5.6', includes: ['todo', 'parte', 'depende'] },
+          showIf: { q: 'b5.2', notIn: ['nunca'] },
         },
         { id: 'b5.8', type: 'yesno', label: '¿Venden algo aparte, como bebidas o lavandería?' },
-        { id: 'b5.9', type: 'single', label: '¿Cómo llevan la cuenta de lo que consume cada huésped?', options: EXTRAS_RECORD, otherValue: OTHER, showIf: { q: 'b5.8', equals: true } },
-        {
-          id: 'b5.10',
-          type: 'single',
-          label: 'Cuando el huésped se va, ¿cómo sacan cuánto debe pagar?',
-          options: [o('mano', 'Suman a mano'), o('calculadora', 'Calculadora con el registro'), o('software', 'Software'), o(OTHER, 'Otro')],
-          otherValue: OTHER,
-        },
         { id: 'b5.11', type: 'frequency', label: '¿Se les ha pasado cobrar un saldo o un consumo?' },
         {
           id: 'b5.12',
@@ -379,33 +217,30 @@ export const instrumentB: InstrumentDef = {
       questions: [
         { id: 'b6.1', type: 'yesno', label: '¿En recepción se turnan varias personas durante el día?' },
         // El resto del bloque solo aplica si hay cambio de responsable.
-        ...b6.map((q) => ({ ...q, showIf: q.showIf ? { all: [{ q: 'b6.1', equals: true }, q.showIf] } : { q: 'b6.1', equals: true } })),
+        ...b6.map((q) => ({ ...q, showIf: { q: 'b6.1', equals: true } as const })),
       ],
     },
     {
       id: 'b7',
       short: 'Reportes',
-      title: '7. Reportes y control',
+      title: '7. Reportes',
       icon: ChartColumn,
       questions: [
+        { id: 'b7.2', type: 'multi', label: '¿Qué necesita saber todos los días?', help: 'Deja que responda libre y marca lo que mencione.', options: DAILY_INFO, otherValue: OTHER },
         {
-          id: 'b7.1',
-          type: 'matrix',
-          label: '¿Puede saber rápido estos datos?',
-          rows: [
-            o('ingresos_semana', 'Cuánto entró en la semana'),
-            o('ocupacion', 'Cuántas habitaciones están ocupadas'),
-            o('disponibles', 'Qué habitaciones están libres'),
-            o('pendientes', 'Quién le debe'),
-            o('por_trabajador', 'Cuánto cobró cada trabajador o turno'),
-          ],
-          options: [o('instante', 'Sí, al instante'), o('demora', 'Sí, pero toma tiempo'), o('no_puede', 'No puede'), o('no_interesa', 'No le interesa')],
+          id: 'b7.4',
+          type: 'single',
+          label: 'De eso que necesita saber, ¿qué es lo que más le cuesta sacar hoy?',
+          options: DAILY_INFO.filter((x) => x.value !== OTHER),
+          optionsFrom: 'b7.2',
+          extraOptions: [o('nada', 'Nada, todo lo sé al instante')],
+          showIf: { q: 'b7.2', answered: true },
         },
-        { id: 'b7.2', type: 'multi', label: '¿Qué necesita saber todos los días?', options: DAILY_INFO, otherValue: OTHER },
         {
           id: 'b7.3',
           type: 'multi',
           label: 'A fin de mes, ¿qué revisa?',
+          help: 'Deja que responda libre y marca lo que mencione.',
           options: [o('ingresos', 'Ingresos totales'), o('ocupacion', 'Ocupación'), o('gastos', 'Gastos'), o('medio_pago', 'Ingresos por medio de pago'), o('trabajador', 'Por trabajador'), o('no_revisa', 'No revisa'), o(OTHER, 'Otro')],
           exclusive: ['no_revisa'],
           otherValue: OTHER,
@@ -432,14 +267,6 @@ export const instrumentB: InstrumentDef = {
           options: [o('estable', 'Estable'), o('falla', 'A veces falla'), o('inestable', 'Muy inestable'), o('no', 'No tienen')],
         },
         {
-          id: 'b8.3',
-          type: 'single',
-          label: '¿Y qué hacen cuando se va el internet?',
-          options: [o('datos', 'Usan datos móviles'), o('esperan', 'Esperan'), o('papel', 'Anotan en papel'), o(OTHER, 'Otro')],
-          otherValue: OTHER,
-          showIf: { q: 'b8.2', notIn: ['estable'] },
-        },
-        {
           id: 'b8.4',
           type: 'single',
           label: '¿Han usado algún sistema para hoteles?',
@@ -460,15 +287,19 @@ export const instrumentB: InstrumentDef = {
           id: 'b8.6',
           type: 'multi',
           label: '¿Qué le haría dudar de usar un sistema nuevo?',
-          options: [o('costo', 'Costo'), o('tiempo', 'Tiempo para aprender'), o('personal', 'El personal no sabría usarlo'), o('internet', 'Internet'), o('confianza', 'No confía en dejar sus datos ahí'), o('no_necesita', 'No lo necesita'), o(OTHER, 'Otro')],
+          options: [
+            o('nada', 'Nada, lo usaría'),
+            o('costo', 'Costo'),
+            o('tiempo', 'Tiempo para aprender'),
+            o('personal', 'El personal no sabría usarlo'),
+            o('internet', 'Internet'),
+            o('confianza', 'No confía en dejar sus datos ahí'),
+            o('no_necesita', 'No lo necesita'),
+            o(OTHER, 'Otro'),
+          ],
+          exclusive: ['nada'],
           otherValue: OTHER,
-        },
-        {
-          id: 'b8.7',
-          type: 'single',
-          label: '¿Quién tendría la última palabra para usar un sistema?',
-          options: [o('propietario', 'Propietario'), o('administrador', 'Administrador'), o('socios', 'Socios o familia'), o(OTHER, 'Otro')],
-          otherValue: OTHER,
+          note: 'Nota (p. ej. si la decisión la toma otra persona)',
         },
         {
           id: 'b8.8',
@@ -486,22 +317,12 @@ export const instrumentB: InstrumentDef = {
       final: true,
       questions: [
         {
-          id: 'b9.1',
-          type: 'multi',
-          label: 'Problemas que el entrevistado mencionó',
-          help: 'Marca según lo conversado. No leas la lista en voz alta.',
-          options: PROBLEMS,
-          exclusive: ['ninguno'],
-          otherValue: OTHER,
-          required: true,
-        },
-        {
           id: 'b9.2',
           type: 'single',
-          label: 'Si pudiera eliminar uno de esos problemas, ¿cuál elegiría?',
-          options: PROBLEMS,
-          optionsFrom: 'b9.1',
-          showIf: { q: 'b9.1', notIn: ['ninguno'] },
+          label: 'Si un sistema le resolviera una sola cosa, ¿cuál sería?',
+          help: 'No leas la lista. Marca la opción más cercana a lo que diga.',
+          options: PROBLEMS.filter((x) => x.value !== 'ninguno'),
+          otherValue: OTHER,
         },
         {
           id: 'b9.3',
@@ -514,8 +335,6 @@ export const instrumentB: InstrumentDef = {
         },
         { id: 'b9.4', type: 'yesno', label: '¿Hoy paga por algún programa o servicio para administrar?' },
         { id: 'b9.4b', type: 'text', label: '¿Cuál y cuánto paga al mes (S/)?', showIf: { q: 'b9.4', equals: true } },
-        { id: 'b9.5', type: 'yesno', label: '¿Alguna vez ha pensado en contratar un sistema?' },
-        { id: 'b9.6', type: 'longtext', label: '¿Qué tendría que hacer un sistema para que valga la pena pagarlo?' },
         {
           id: 'b9.7',
           type: 'scale',
@@ -544,13 +363,15 @@ export const instrumentB: InstrumentDef = {
             o('mas_200', 'Más de S/ 200'),
             o(NOT_KNOWN, 'No sabe'),
           ],
+          required: true,
           showIf: { q: 'b9.7', gte: 3 },
         },
         {
-          id: 'b9.10',
-          type: 'scale',
-          label: '¿Cuánto le interesaría que el sistema también emita boletas y facturas?',
-          scaleLabels: ['Nada', 'Mucho'],
+          id: 'b9.12',
+          type: 'single',
+          label: '¿Pagaría un poco más si el sistema también emite boletas y facturas?',
+          options: [o('si', 'Sí'), o('no', 'No'), o(NOT_KNOWN, 'No sabe')],
+          showIf: { all: [{ q: 'b5.12', includes: ['boleta', 'factura'] }, { q: 'b9.7', gte: 3 }] },
         },
         {
           id: 'b9.11',
@@ -559,6 +380,25 @@ export const instrumentB: InstrumentDef = {
           help: 'Si acepta, anota su contacto fuera de la app (en tu agenda) junto al código del local. No lo guardes aquí.',
           options: [o('si', 'Sí'), o('tal_vez', 'Tal vez'), o('no', 'No')],
           required: true,
+        },
+      ],
+    },
+    {
+      id: 'b10',
+      short: 'Cierre',
+      title: 'Cierre del entrevistador',
+      icon: ClipboardCheck,
+      questions: [
+        {
+          id: 'b9.1',
+          type: 'multi',
+          label: 'Problemas que el entrevistado mencionó',
+          help: 'Llénalo cuando el entrevistado ya se fue. Viene marcado según sus respuestas: revisa y agrega lo que contó.',
+          options: PROBLEMS,
+          exclusive: ['ninguno'],
+          otherValue: OTHER,
+          required: true,
+          suggest: (a) => suggestProblems(a),
         },
       ],
     },

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, ArrowLeft, ArrowRight, Check, CloudCheck, LogOut, Pencil, Trash2 } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowRight, Check, CloudCheck, LogOut, Trash2 } from 'lucide-react';
 import { Button, Card, PageTitle } from '../components/ui';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { QuestionField } from '../components/QuestionField';
@@ -11,8 +11,7 @@ import { db } from '../db/database';
 import { deleteDraft, getDraft } from '../db/establishmentRepository';
 import { completeInterview, getInterview, interviewEditDraftKey, saveInterviewProgress } from '../db/interviewRepository';
 import { INSTRUMENTS } from '../catalog';
-import { blockProgress, hasValue, validate, visibleIds, type Answers, type Notes } from '../catalog/rules';
-import { MONTHS, ROOM_TYPE_OPTIONS, labelsOf } from '../catalog/establishment';
+import { blockProgress, blockSuggestions, hasValue, validate, visibleIds, type Answers, type Notes } from '../catalog/rules';
 import type { InstrumentDef } from '../catalog/types';
 import type { AnswerValue, Establishment, Interview } from '../types/models';
 import { formatDateTime } from '../utils/format';
@@ -64,6 +63,10 @@ export function InterviewForm({ id }: { id: string }) {
       const draft = interview.status === 'completa' ? await getDraft<Values>(interviewEditDraftKey(id)) : undefined;
       if (cancelled) return;
       const initial = draft?.values ?? { answers: interview.answers, notes: interview.notes };
+      // Fichas anteriores a v4 traían el número de habitaciones: se ofrece como respuesta de b1.0.
+      if (def.id === 'B' && establishment.roomCount !== undefined && !hasValue(initial.answers['b1.0']) && interview.status !== 'completa') {
+        initial.answers = { ...initial.answers, 'b1.0': establishment.roomCount };
+      }
       setValues(initial);
       // Al retomar, cuentan como recorridos los bloques que ya tienen alguna respuesta.
       setVisited(new Set([0, ...def.blocks.flatMap((b, i) => (b.questions.some((q) => hasValue(initial.answers[q.id])) ? [i] : []))]));
@@ -122,6 +125,12 @@ export function InterviewForm({ id }: { id: string }) {
       return;
     }
     setVisited((prev) => new Set(prev).add(i).add(step));
+    const target = d.blocks[i];
+    const suggested = target ? blockSuggestions(target, values.answers, visible) : {};
+    if (Object.keys(suggested).length > 0) {
+      setValues((prev) => ({ ...prev, answers: { ...prev.answers, ...suggested } }));
+      setDirty(true);
+    }
     setStep(i);
     window.scrollTo(0, 0);
   };
@@ -228,31 +237,6 @@ export function InterviewForm({ id }: { id: string }) {
 
       <Card className="flex flex-col gap-6">
         <h2 className="text-xl font-bold">{block.title}</h2>
-        {block.establishmentSummary && (
-          <div className="flex flex-col gap-2 rounded-xl border-2 border-line-soft bg-surface p-4">
-            <p className="text-sm font-semibold text-muted">Datos de la ficha (no se vuelven a preguntar)</p>
-            <dl className="grid gap-x-4 gap-y-1 sm:grid-cols-[auto_1fr]">
-              <dt className="font-semibold">Habitaciones</dt>
-              <dd>
-                {establishment.roomCount ?? 'Sin dato'}
-                {establishment.roomTypes.length > 0 && ` (${labelsOf(ROOM_TYPE_OPTIONS, establishment.roomTypes)})`}
-              </dd>
-              <dt className="font-semibold">Trabajadores</dt>
-              <dd>{establishment.staffCount ?? 'Sin dato'}</dd>
-              <dt className="font-semibold">Meses de mayor demanda</dt>
-              <dd>
-                {establishment.peakMonths.length > 0 ? establishment.peakMonths.map((m) => MONTHS[m - 1]).join(', ') : 'Sin dato'}
-                {establishment.seasonNote && ` · ${establishment.seasonNote}`}
-              </dd>
-            </dl>
-            <a
-              href={`#${paths.establishmentEdit(establishment.id)}`}
-              className="inline-flex min-h-11 items-center gap-1.5 self-start font-semibold text-brand-700"
-            >
-              <Pencil aria-hidden className="size-4" /> Corregir la ficha (la entrevista queda guardada)
-            </a>
-          </div>
-        )}
         {block.questions
           .filter((q) => visible.has(q.id))
           .map((q) => (

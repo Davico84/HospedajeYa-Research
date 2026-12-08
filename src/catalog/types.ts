@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import type { InstrumentId } from '../types/models';
+import type { AnswerValue, InstrumentId } from '../types/models';
 import type { Option } from '../utils/options';
 
 /**
@@ -49,6 +49,13 @@ export interface Question {
   rows?: Option[];
   /** single: limita las opciones a las marcadas en otra pregunta multi. */
   optionsFrom?: string;
+  /** Con `optionsFrom`: opciones fijas que se ofrecen siempre, al final (p. ej. "Nada"). */
+  extraOptions?: Option[];
+  /**
+   * Respuesta sugerida a partir de las demás: se precarga al abrir el bloque si la pregunta está
+   * vacía, y el investigador la revisa (p. ej. problemas mencionados en el cierre).
+   */
+  suggest?: (answers: Record<string, AnswerValue>) => string[];
   /** number: rango permitido. */
   min?: number;
   max?: number;
@@ -63,8 +70,6 @@ export interface Block {
   title: string;
   icon: LucideIcon;
   questions: Question[];
-  /** Muestra los datos de la ficha (habitaciones, personal, temporada) en vez de volver a preguntarlos. */
-  establishmentSummary?: boolean;
   /**
    * Bloque de validación comercial: se habilita después de recorrer los anteriores, para no
    * hablar de precio antes de entender el problema.

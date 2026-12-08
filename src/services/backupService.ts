@@ -13,6 +13,7 @@ import { fileStamp } from '../utils/format';
 import { UUID_RE } from '../utils/uuid';
 import { nextCode } from '../utils/establishmentForm';
 import { INSTRUMENTS } from '../catalog';
+import { normalizeParking } from '../catalog/establishment';
 import { allQuestions, validate } from '../catalog/rules';
 import type { Question } from '../catalog/types';
 
@@ -90,7 +91,7 @@ export function parseEstablishment(o: Obj): Establishment {
     permanentReception: oneOf(o, 'permanentReception', ['si_24h', 'solo_dia', 'no', 'no_sabe'] as const, true),
     bookingChannels: strArr(o, 'bookingChannels'),
     website: oneOf(o, 'website', ['si', 'no', 'no_sabe'] as const, true),
-    parking: oneOf(o, 'parking', ['no', 'incluida', 'cobro', 'no_sabe'] as const, true),
+    parking: normalizeParking(oneOf(o, 'parking', ['si', 'no', 'incluida', 'cobro', 'no_sabe'] as const, true)),
     parkingSpots: optInt(o, 'parkingSpots'),
     toolsUsed: strArr(o, 'toolsUsed'),
     toolsOther: optStr(o, 'toolsOther'),

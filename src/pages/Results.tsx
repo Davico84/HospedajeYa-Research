@@ -5,16 +5,7 @@ import { EmptyState, PageTitle } from '../components/ui';
 import { BarList, StatCard, StatShell } from '../components/StatCard';
 import { db } from '../db/database';
 import { INSTRUMENTS, INSTRUMENT_INFO } from '../catalog';
-import {
-  BOOKING_CHANNEL_OPTIONS,
-  MONTHS,
-  PARKING_OPTIONS,
-  RECEPTION_OPTIONS,
-  ROOM_TYPE_OPTIONS,
-  TOOL_OPTIONS,
-  TYPE_OPTIONS,
-  WEBSITE_OPTIONS,
-} from '../catalog/establishment';
+import { PARKING_OPTIONS, TYPE_OPTIONS, WEBSITE_OPTIONS, normalizeParking } from '../catalog/establishment';
 import type { InstrumentDef } from '../catalog/types';
 import { completed, fieldDistribution, isClosed, openAnswers, questionStat } from '../services/statsService';
 import type { Establishment, InstrumentId, Interview } from '../types/models';
@@ -30,14 +21,16 @@ const VIEWS: { value: View; label: string }[] = [
 
 /** Indicadores que pide el catálogo (sección «Resultados»), en ese orden. */
 const SUMMARY: { title: string; items: string[] }[] = [
-  { title: 'Cómo registran las reservas', items: ['B:b2.1', 'C:c1b', 'A:tools'] },
+  { title: 'Tamaño', items: ['B:b1.0'] },
+  { title: 'Cómo registran las reservas', items: ['B:b2.1', 'C:c1b', 'B:b2.10'] },
   { title: 'Problemas', items: ['B:b9.1', 'B:b9.2', 'C:c10', 'C:c11'] },
-  { title: 'Frecuencia de incidentes', items: ['B:b2.5', 'B:b2.11', 'B:b5.11', 'B:b6.7'] },
-  { title: 'Pagos', items: ['B:b5.1'] },
-  { title: 'Comprobantes', items: ['B:b5.12', 'B:b5.13', 'B:b5.14', 'C:c5b'] },
-  { title: 'Cambios de configuración y de habitación', items: ['B:b3.1', 'B:b3.5'] },
-  { title: 'Visibilidad de la información', items: ['B:b7.1'] },
-  { title: 'Interés y presupuesto', items: ['B:b9.7', 'B:b9.9', 'B:b9.10'] },
+  { title: 'Frecuencia de incidentes', items: ['B:b2.5', 'B:b4.8', 'B:b5.11', 'B:b6.7'] },
+  { title: 'Tarifas', items: ['B:b4.9', 'B:b4.10', 'B:b4.4'] },
+  { title: 'Pagos', items: ['B:b5.1', 'B:b5.2', 'B:b5.6'] },
+  { title: 'Comprobantes', items: ['B:b5.12', 'B:b5.13', 'B:b5.14', 'C:c5b', 'B:b9.12'] },
+  { title: 'Cargos extra y cambios de habitación', items: ['B:b3.9', 'B:b5.8', 'B:b3.5'] },
+  { title: 'Información del día', items: ['B:b7.2', 'B:b7.4'] },
+  { title: 'Interés y presupuesto', items: ['B:b9.7', 'B:b9.9', 'B:b9.8'] },
   { title: 'Prueba del sistema', items: ['B:b9.11'] },
 ];
 
@@ -105,16 +98,10 @@ function Fold({ title, count, children }: { title: string; count: number; childr
 }
 
 function fichaStats(establishments: Establishment[]) {
-  const months = MONTHS.map((m, i) => ({ value: String(i + 1), label: m }));
   return [
-    { title: 'Tipo de establecimiento', dist: fieldDistribution(establishments, (e) => e.type, TYPE_OPTIONS, false) },
-    { title: 'Tipos de habitaciones', dist: fieldDistribution(establishments, (e) => e.roomTypes, ROOM_TYPE_OPTIONS, true), sort: true },
-    { title: '¿Cuenta con recepción permanente?', dist: fieldDistribution(establishments, (e) => e.permanentReception, RECEPTION_OPTIONS, false) },
-    { title: '¿Tiene cochera?', dist: fieldDistribution(establishments, (e) => e.parking, PARKING_OPTIONS, false) },
-    { title: '¿Por dónde aceptan reservas?', dist: fieldDistribution(establishments, (e) => e.bookingChannels, BOOKING_CHANNEL_OPTIONS, true), sort: true },
-    { title: '¿Tiene sitio web propio?', dist: fieldDistribution(establishments, (e) => e.website, WEBSITE_OPTIONS, false) },
-    { title: 'Herramientas para administrar el establecimiento', dist: fieldDistribution(establishments, (e) => e.toolsUsed, TOOL_OPTIONS, true), sort: true },
-    { title: 'Meses de mayor demanda', dist: fieldDistribution(establishments, (e) => e.peakMonths.map(String), months, true) },
+    { title: 'Tipo de establecimiento', dist: fieldDistribution(establishments, (e) => e.type, TYPE_OPTIONS, false), sort: false },
+    { title: '¿Tiene cochera?', dist: fieldDistribution(establishments, (e) => normalizeParking(e.parking), PARKING_OPTIONS, false), sort: false },
+    { title: '¿Tiene sitio web propio?', dist: fieldDistribution(establishments, (e) => e.website, WEBSITE_OPTIONS, false), sort: false },
   ];
 }
 
@@ -180,14 +167,6 @@ export function Results() {
         SUMMARY.map((s) => (
           <Section key={s.title} title={s.title}>
             {s.items.map((item) => {
-              if (item === 'A:tools') {
-                const f = ficha.find((x) => x.title.startsWith('Herramientas'))!;
-                return (
-                  <StatShell key={item} title={f.title} tag="Ficha del establecimiento">
-                    <BarList dist={f.dist} sort />
-                  </StatShell>
-                );
-              }
               const [inst, qid] = item.split(':') as [InstrumentId, string];
               const stat = statOf(inst, qid);
               return stat && <StatCard key={item} stat={stat} tag={`${SHORT[inst]} · ${qid}`} />;

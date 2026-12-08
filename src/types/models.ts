@@ -14,7 +14,9 @@ export interface GeoPoint {
 export type EstablishmentType = 'hotel' | 'hostal' | 'hospedaje' | 'otro';
 export type EstablishmentStatus = 'identificado' | 'visitado' | 'no_participa' | 'cerrado';
 export type ReceptionMode = 'si_24h' | 'solo_dia' | 'no' | 'no_sabe';
-export type ParkingMode = 'no' | 'incluida' | 'cobro' | 'no_sabe';
+export type ParkingMode = 'si' | 'no' | 'no_sabe';
+/** Valores de cochera anteriores a la ficha v4 (se leen como `si`). */
+export type LegacyParkingMode = 'incluida' | 'cobro';
 export type WebsiteMode = 'si' | 'no' | 'no_sabe';
 
 /** Ficha de reconocimiento (Instrumento A): es el propio registro del establecimiento. */
@@ -27,26 +29,27 @@ export interface Establishment {
   geo?: GeoPoint;
   type?: EstablishmentType;
   typeOther?: string;
-  roomCount?: number;
-  roomTypes: string[];
-  roomTypesOther?: string;
-  staffCount?: number;
-  permanentReception?: ReceptionMode;
-  /** Canales por los que aceptan reservas (llamada, WhatsApp…). */
-  bookingChannels: string[];
   /** ¿Tiene sitio web propio? Se puede revisar en internet antes de la visita. */
   website?: WebsiteMode;
   parking?: ParkingMode;
-  parkingSpots?: number;
-  toolsUsed: string[];
-  toolsOther?: string;
-  /** Meses de mayor demanda, 1..12. */
-  peakMonths: number[];
-  seasonNote?: string;
   status: EstablishmentStatus;
   observations: string;
   createdAt: string;
   updatedAt: string;
+  // Campos de la ficha anterior a v4 (2026-12-08): ya no se piden ni se muestran, pero se
+  // conservan en la base y en el respaldo para no perder lo registrado. El número de habitaciones
+  // se ofrece como respuesta de b1.0 al entrevistar.
+  roomCount?: number;
+  roomTypes?: string[];
+  roomTypesOther?: string;
+  staffCount?: number;
+  permanentReception?: ReceptionMode;
+  bookingChannels?: string[];
+  parkingSpots?: number;
+  toolsUsed?: string[];
+  toolsOther?: string;
+  peakMonths?: number[];
+  seasonNote?: string;
 }
 
 export type RespondentRole = 'propietario' | 'administrador' | 'recepcionista' | 'otro';

@@ -7,8 +7,8 @@ import { instrumentC } from './instrumentC';
 export const INSTRUMENTS: Partial<Record<InstrumentId, InstrumentDef>> = { B: instrumentB, C: instrumentC };
 
 export const INSTRUMENT_INFO: Record<InstrumentId, { title: string; short: string; duration: string }> = {
-  B: { title: 'Entrevista a propietario o administrador', short: 'Propietario/administrador', duration: '25–35 min' },
-  C: { title: 'Entrevista a recepcionista u operario', short: 'Recepcionista/operario', duration: '≈10 min' },
+  B: { title: 'Entrevista a propietario o administrador', short: 'Propietario/administrador', duration: '≈15 min' },
+  C: { title: 'Entrevista a recepcionista u operario', short: 'Recepcionista/operario', duration: '≈7 min' },
 };
 
 export const ROLE_OPTIONS: (Option & { value: RespondentRole })[] = [

@@ -50,41 +50,25 @@ export const AVAILABILITY_CHECK: Option[] = [
   o(OTHER, 'Otro'),
 ];
 
-export const DEPOSIT_RECORD: Option[] = [
-  o('registro', 'Cuaderno o Excel'),
-  o('captura', 'Captura en WhatsApp'),
+/** Dónde registran al huésped que llega (b2.16, c3). */
+export const GUEST_RECORD: Option[] = [
+  o('libro', 'Cuaderno o libro de registro'),
+  o('excel', 'Excel'),
   o('software', 'Software'),
-  o('no_registra', 'No se registran'),
+  o('ficha', 'Ficha impresa'),
   o(OTHER, 'Otro'),
 ];
 
-export const EXTRAS_RECORD: Option[] = [
-  o('anotan', 'Se anotan'),
-  o('al_momento', 'Se cobran al momento'),
-  o('memoria', 'De memoria'),
-  o('software', 'Software'),
+/** Qué datos le piden al huésped (b2.17, c4): solo qué se pide, nunca el dato. */
+export const GUEST_DATA: Option[] = [
+  o('nombre', 'Nombre'),
+  o('documento', 'Documento de identidad'),
+  o('telefono', 'Teléfono'),
+  o('procedencia', 'Procedencia'),
+  o('placa', 'Placa del vehículo'),
   o(OTHER, 'Otro'),
 ];
-
-export const ROOM_MOVE_RECORD: Option[] = [
-  o('anotan', 'Se anota el movimiento'),
-  o('corrigen', 'Se corrige sin dejar historial'),
-  o('no_registra', 'No se registra'),
-];
-
-export const CLEANING_NOTICE: Option[] = [
-  o('en_persona', 'En persona'),
-  o('whatsapp', 'WhatsApp'),
-  o('nota', 'Nota escrita'),
-  o('sin_personal', 'No hay personal de limpieza aparte'),
-  o(OTHER, 'Otro'),
-];
-
-export const SHIFT_HANDOVER: Option[] = [
-  o('escrito', 'Sí, por escrito'),
-  o('verbal', 'Sí, de palabra'),
-  o('no', 'No'),
-];
+export const GUEST_DATA_HELP = 'Marca solo qué se pide. Nunca anotes los datos del huésped.';
 
 /** Frecuencia con que los huéspedes piden factura (B y C). */
 export const INVOICE_REQUESTS: Option[] = [
