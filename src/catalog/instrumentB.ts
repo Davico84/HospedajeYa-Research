@@ -60,7 +60,11 @@ export function suggestProblems(a: Record<string, unknown>): string[] {
   const add = (p: string) => out.includes(p) || out.push(p);
   const v = (id: string) => a[id] as Parameters<typeof occurred>[0];
   if (occurred(v('b2.5'))) add('dobles_reservas');
-  if (v('b2.10') === 'solo_chat') add('reservas_perdidas');
+  const record = a['b2.1'];
+  const onlyChatOrMemory =
+    Array.isArray(record) && record.length > 0 && record.every((r) => r === 'chat_whatsapp' || r === 'memoria');
+  // b2.10 = solo_chat queda en entrevistas de v5 o anteriores.
+  if (onlyChatOrMemory || v('b2.10') === 'solo_chat') add('reservas_perdidas');
   if (occurred(v('b4.8'))) add('tarifas');
   if (occurred(v('b5.11'))) add('sin_cobrar');
   if (occurred(v('b6.7'))) add('caja');
@@ -72,7 +76,7 @@ export function suggestProblems(a: Record<string, unknown>): string[] {
 export const instrumentB: InstrumentDef = {
   id: 'B',
   title: 'Entrevista a propietario o administrador',
-  version: 5,
+  version: 6,
   blocks: [
     {
       id: 'b1',
@@ -97,10 +101,16 @@ export const instrumentB: InstrumentDef = {
         {
           id: 'b2.10',
           type: 'single',
-          label: 'Las reservas que llegan por WhatsApp o llamada, ¿cuándo las anotan?',
-          options: [o('inmediato', 'De inmediato'), o('fin_dia', 'Al final del día'), o('llegada', 'Cuando llega el huésped'), o('solo_chat', 'Quedan solo en el chat'), o(OTHER, 'Otro')],
+          label: 'Las reservas que llegan por WhatsApp o llamada, ¿en qué momento las pasan a su registro?',
+          options: [o('inmediato', 'De inmediato'), o('fin_dia', 'Al final del día'), o('llegada', 'Cuando llega el huésped'), o(OTHER, 'Otro')],
           otherValue: OTHER,
-          showIf: { q: 'b2.2', includes: ['llamada', 'whatsapp'] },
+          // Solo si tienen dónde pasarlas: si solo queda en el chat o de memoria, b2.1 ya lo dice.
+          showIf: {
+            all: [
+              { q: 'b2.2', includes: ['llamada', 'whatsapp'] },
+              { q: 'b2.1', includes: ['cuaderno', 'excel', 'calendario', 'software', OTHER] },
+            ],
+          },
         },
         {
           id: 'b2.18',
