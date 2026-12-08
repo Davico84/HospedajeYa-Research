@@ -1,19 +1,7 @@
 import { db } from '../db/database';
 import { INSTRUMENTS, ROLE_OPTIONS, CONSENT_OPTIONS } from '../catalog';
 import { formatAnswer } from '../catalog/format';
-import {
-  BOOKING_CHANNEL_OPTIONS,
-  PARKING_OPTIONS,
-  RECEPTION_OPTIONS,
-  ROOM_TYPE_OPTIONS,
-  STATUS_OPTIONS,
-  TOOL_OPTIONS,
-  TYPE_OPTIONS,
-  WEBSITE_OPTIONS,
-  labelOf,
-  labelsOf,
-  monthsLabel,
-} from '../catalog/establishment';
+import { PARKING_OPTIONS, STATUS_OPTIONS, TYPE_OPTIONS, WEBSITE_OPTIONS, labelOf, normalizeParking } from '../catalog/establishment';
 import { categoryLabel } from '../catalog/observation';
 import { otherKey, type InstrumentDef, type Question } from '../catalog/types';
 import { openAnswers } from './statsService';
@@ -84,19 +72,8 @@ function establishmentColumns(o: CsvOptions, completedCount: Map<string, number>
     ...identifying,
     ['Tipo', (e) => labelOf(TYPE_OPTIONS, e.type)],
     ['Tipo (otro)', (e) => e.typeOther],
-    ['Habitaciones', (e) => e.roomCount],
-    ['Tipos de habitaciones', (e) => labelsOf(ROOM_TYPE_OPTIONS, e.roomTypes, MULTI_SEP)],
-    ['Tipos de habitaciones (otro)', (e) => e.roomTypesOther],
-    ['Trabajadores', (e) => e.staffCount],
-    ['Recepción permanente', (e) => labelOf(RECEPTION_OPTIONS, e.permanentReception)],
-    ['Cochera', (e) => labelOf(PARKING_OPTIONS, e.parking)],
-    ['Espacios de cochera', (e) => e.parkingSpots],
-    ['Canales de reserva', (e) => labelsOf(BOOKING_CHANNEL_OPTIONS, e.bookingChannels ?? [], MULTI_SEP)],
+    ['Cochera', (e) => labelOf(PARKING_OPTIONS, normalizeParking(e.parking))],
     ['Sitio web propio', (e) => labelOf(WEBSITE_OPTIONS, e.website)],
-    ['Herramientas', (e) => labelsOf(TOOL_OPTIONS, e.toolsUsed, MULTI_SEP)],
-    ['Herramientas (otro)', (e) => e.toolsOther],
-    ['Meses de mayor demanda', (e) => monthsLabel(e.peakMonths).replace(/, /g, MULTI_SEP)],
-    ['Nota sobre temporadas', (e) => e.seasonNote],
     ['Estado', (e) => labelOf(STATUS_OPTIONS, e.status)],
     ['Entrevistas completas', (e) => completedCount.get(e.id) ?? 0],
     ['Observaciones del investigador', (e) => e.observations],

@@ -4,7 +4,7 @@ import { otherKey, type Block, type Condition, type InstrumentDef, type Question
 export type Answers = Record<string, AnswerValue>;
 export type Notes = Record<string, string>;
 
-const asList = (v: AnswerValue | undefined): string[] =>
+export const asList = (v: AnswerValue | undefined): string[] =>
   Array.isArray(v) ? v : typeof v === 'string' && v !== '' ? [v] : [];
 
 /** ¿Tiene respuesta? Vacíos: undefined, null, '', [], {}. */
@@ -40,7 +40,8 @@ export function visibleIds(def: InstrumentDef, answers: Answers): Set<string> {
         visible.add(q.id);
         const v = answers[q.id];
         // Una opción que ya no está entre las permitidas (optionsFrom) cuenta como sin respuesta.
-        const stale = !!q.optionsFrom && hasValue(v) && !asList(v).every((x) => asList(effective[q.optionsFrom!]).includes(x));
+        const allowed = q.optionsFrom ? [...asList(effective[q.optionsFrom]), ...(q.extraOptions ?? []).map((o) => o.value)] : [];
+        const stale = !!q.optionsFrom && hasValue(v) && !asList(v).every((x) => allowed.includes(x));
         if (v !== undefined && !stale) effective[q.id] = v;
       }
     }
@@ -60,7 +61,7 @@ export function optionsOf(q: Question, answers: Answers) {
   const opts = q.options ?? [];
   if (!q.optionsFrom) return opts;
   const chosen = asList(answers[q.optionsFrom]);
-  return opts.filter((o) => chosen.includes(o.value));
+  return [...opts.filter((o) => chosen.includes(o.value)), ...(q.extraOptions ?? [])];
 }
 
 export interface BlockProgress {
@@ -134,6 +135,20 @@ export function toggleOption(q: Question, current: AnswerValue | undefined, opti
   if (exclusive.includes(option)) return list.includes(option) ? [] : [option];
   const rest = list.filter((x) => !exclusive.includes(x));
   return rest.includes(option) ? rest.filter((x) => x !== option) : [...rest, option];
+}
+
+/** "Ocurrió al menos una vez" en una pregunta de frecuencia (ni Nunca ni No sabe). */
+export const happened = (v: AnswerValue | undefined) => typeof v === 'string' && v !== '' && v !== 'nunca' && v !== 'no_sabe';
+
+/** Sugerencias para las preguntas vacías de un bloque que las tienen (`suggest`). */
+export function blockSuggestions(b: Block, answers: Answers, visible: Set<string>): Answers {
+  const out: Answers = {};
+  for (const q of b.questions) {
+    if (!q.suggest || !visible.has(q.id) || hasValue(answers[q.id])) continue;
+    const s = q.suggest(answers);
+    if (s.length > 0) out[q.id] = s;
+  }
+  return out;
 }
 
 export const allQuestions = (def: InstrumentDef) => def.blocks.flatMap((b) => b.questions);

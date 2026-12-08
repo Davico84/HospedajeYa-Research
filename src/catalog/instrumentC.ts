@@ -1,87 +1,25 @@
-import { CalendarCheck, HandCoins, Lightbulb } from 'lucide-react';
+import { CalendarCheck, Lightbulb } from 'lucide-react';
 import type { InstrumentDef } from './types';
-import {
-  AVAILABILITY_CHECK,
-  BOOKING_CHANNELS,
-  BOOKING_RECORD,
-  CLEANING_NOTICE,
-  DAILY_INFO,
-  DEPOSIT_RECORD,
-  EXTRAS_RECORD,
-  INVOICE_REQUESTS,
-  OTHER,
-  ROOM_MOVE_RECORD,
-  SHIFT_HANDOVER,
-} from './options';
+import { AVAILABILITY_CHECK, BOOKING_CHANNELS, BOOKING_RECORD, DAILY_INFO, GUEST_DATA, GUEST_DATA_HELP, GUEST_RECORD, INVOICE_REQUESTS, OTHER } from './options';
 
-/** Instrumento C: recepcionista u operario (≈10 min). Ver catalog.md. */
+/** Instrumento C: recepcionista u operario (≈7 min). Ver catalog.md (v4). */
 export const instrumentC: InstrumentDef = {
   id: 'C',
   title: 'Entrevista a recepcionista u operario',
-  version: 3,
+  version: 4,
   blocks: [
     {
       id: 'c-reservas',
       short: 'Reservas',
-      title: 'Reservas y check-in',
+      title: 'Reservas, check-in y comprobantes',
       icon: CalendarCheck,
       questions: [
         { id: 'c1a', type: 'multi', label: '¿Por dónde le llegan las reservas?', options: BOOKING_CHANNELS, otherValue: OTHER, required: true },
         { id: 'c1b', type: 'multi', label: '¿Dónde las anota?', options: BOOKING_RECORD, otherValue: OTHER, required: true },
         { id: 'c2', type: 'single', label: '¿Cómo sabe qué habitaciones están libres?', options: AVAILABILITY_CHECK, otherValue: OTHER },
-        {
-          id: 'c3',
-          type: 'single',
-          label: 'Cuando llega un huésped, ¿dónde lo registra?',
-          options: [
-            { value: 'libro', label: 'Cuaderno o libro de registro' },
-            { value: 'excel', label: 'Excel' },
-            { value: 'software', label: 'Software' },
-            { value: 'ficha', label: 'Ficha impresa' },
-            { value: OTHER, label: 'Otro' },
-          ],
-          otherValue: OTHER,
-        },
-        {
-          id: 'c4',
-          type: 'multi',
-          label: '¿Qué datos le pide al huésped?',
-          help: 'Marca solo qué se pide. Nunca anotes los datos del huésped.',
-          options: [
-            { value: 'nombre', label: 'Nombre' },
-            { value: 'documento', label: 'Documento de identidad' },
-            { value: 'telefono', label: 'Teléfono' },
-            { value: 'procedencia', label: 'Procedencia' },
-            { value: 'placa', label: 'Placa del vehículo' },
-            { value: OTHER, label: 'Otro' },
-          ],
-          otherValue: OTHER,
-        },
-      ],
-    },
-    {
-      id: 'c-cobros',
-      short: 'Cobros',
-      title: 'Cobros, habitaciones y turnos',
-      icon: HandCoins,
-      questions: [
-        { id: 'c5', type: 'single', label: '¿Dónde anota los adelantos y pagos?', options: DEPOSIT_RECORD, otherValue: OTHER },
+        { id: 'c3', type: 'single', label: 'Cuando llega un huésped, ¿dónde lo registra?', options: GUEST_RECORD, otherValue: OTHER },
+        { id: 'c4', type: 'multi', label: '¿Qué datos le pide al huésped?', help: GUEST_DATA_HELP, options: GUEST_DATA, otherValue: OTHER },
         { id: 'c5b', type: 'single', label: '¿Los huéspedes piden factura?', options: INVOICE_REQUESTS },
-        {
-          id: 'c6',
-          type: 'single',
-          label: '¿Cómo lleva la cuenta de lo que consume cada huésped?',
-          options: [...EXTRAS_RECORD, { value: 'no_venden', label: 'No venden nada aparte' }],
-          otherValue: OTHER,
-        },
-        { id: 'c7', type: 'single', label: 'Si un huésped se cambia de habitación, ¿cómo lo anota?', options: ROOM_MOVE_RECORD, note: 'Nota sobre el cambio de habitación' },
-        { id: 'c8', type: 'single', label: '¿Cómo avisa qué habitaciones hay que limpiar?', options: CLEANING_NOTICE, otherValue: OTHER },
-        {
-          id: 'c9',
-          type: 'single',
-          label: 'Al cambiar de turno, ¿cómo se pasan la información?',
-          options: [...SHIFT_HANDOVER, { value: 'sin_turnos', label: 'No hay cambio de turno' }],
-        },
       ],
     },
     {
@@ -131,7 +69,6 @@ export const instrumentC: InstrumentDef = {
           note: 'Ejemplo de un error reciente',
         },
         { id: 'c12', type: 'multi', label: '¿Qué información le gustaría tener a la mano?', options: DAILY_INFO, otherValue: OTHER },
-        { id: 'c12b', type: 'longtext', label: '¿Algo más que le ayudaría en su trabajo diario?' },
       ],
     },
   ],

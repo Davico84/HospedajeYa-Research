@@ -1,25 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { AlertTriangle, ArrowLeft, Save, Trash2 } from 'lucide-react';
 import { Button, Card, PageTitle } from '../components/ui';
-import { ChoiceField, MonthsField, MultiChoiceField, NumberField, TextAreaField, TextField } from '../components/fields';
+import { ChoiceField, TextAreaField, TextField } from '../components/fields';
 import { GeoField } from '../components/GeoField';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useToast } from '../components/Toast';
 import { useDraftAutosave } from '../hooks/useDraftAutosave';
 import { navigate, paths } from '../hooks/useHashRoute';
-import {
-  BOOKING_CHANNEL_OPTIONS,
-  CHANNEL_NOT_KNOWN,
-  MONTHS,
-  PARKING_OPTIONS,
-  RECEPTION_OPTIONS,
-  ROOM_TYPE_OPTIONS,
-  STATUS_OPTIONS,
-  TOOL_NOT_KNOWN,
-  TOOL_OPTIONS,
-  TYPE_OPTIONS,
-  WEBSITE_OPTIONS,
-} from '../catalog/establishment';
+import { PARKING_OPTIONS, STATUS_OPTIONS, TYPE_OPTIONS, WEBSITE_OPTIONS } from '../catalog/establishment';
 import {
   createEstablishment,
   deleteDraft,
@@ -92,29 +80,6 @@ export function EstablishmentForm({ id }: { id?: string }) {
       if (errors[key]) setErrors(({ [key]: _, ...rest }) => rest);
     };
 
-  /** Alterna una opción múltiple; `exclusive` (p. ej. "No se pudo saber") desmarca las demás. */
-  const toggle = (key: 'roomTypes' | 'toolsUsed' | 'bookingChannels', exclusive?: string) => (option: string) => {
-    setValues((prev) => {
-      const current = prev[key];
-      let next: string[];
-      if (option === exclusive) next = current.includes(option) ? [] : [option];
-      else {
-        const rest = current.filter((x) => x !== exclusive);
-        next = rest.includes(option) ? rest.filter((x) => x !== option) : [...rest, option];
-      }
-      return { ...prev, [key]: next };
-    });
-    setDirty(true);
-  };
-
-  const toggleMonth = (m: number) => {
-    setValues((prev) => ({
-      ...prev,
-      peakMonths: prev.peakMonths.includes(m) ? prev.peakMonths.filter((x) => x !== m) : [...prev.peakMonths, m],
-    }));
-    setDirty(true);
-  };
-
   const handleSave = async () => {
     const errs = validateEstablishmentForm(values);
     if (!errs.code && (await isCodeTaken(values.code, id))) errs.code = 'Ese código ya lo usa otro establecimiento.';
@@ -155,8 +120,6 @@ export function EstablishmentForm({ id }: { id?: string }) {
       </Card>
     );
   }
-
-  const showToolsOther = values.toolsUsed.some((t) => t === 'software' || t === 'otro');
 
   return (
     <form
@@ -211,34 +174,14 @@ export function EstablishmentForm({ id }: { id?: string }) {
         <GeoField value={values.geo} onChange={set('geo')} />
       </Section>
 
-      <Section title="Capacidad y personal">
-        <NumberField label="Número aproximado de habitaciones" value={values.roomCount} onChange={set('roomCount')} error={errors.roomCount} />
-        <MultiChoiceField label="Tipos de habitaciones" options={ROOM_TYPE_OPTIONS} value={values.roomTypes} onToggle={toggle('roomTypes')} />
-        {values.roomTypes.includes('otra') && <TextField label="¿Qué otro tipo de habitación?" value={values.roomTypesOther} onChange={set('roomTypesOther')} />}
-        <NumberField label="Cantidad aproximada de trabajadores" value={values.staffCount} onChange={set('staffCount')} error={errors.staffCount} />
-        <ChoiceField
-          label="¿Cuenta con recepción permanente?"
-          options={RECEPTION_OPTIONS}
-          value={values.permanentReception}
-          onChange={(v) => set('permanentReception')(v as EstablishmentFormValues['permanentReception'])}
-        />
+      <Section title="Lo que se ve desde fuera">
+        <p className="-mt-2 text-muted">El resto se pregunta en la entrevista.</p>
         <ChoiceField
           label="¿Tiene cochera?"
           options={PARKING_OPTIONS}
           value={values.parking}
           onChange={(v) => set('parking')(v as EstablishmentFormValues['parking'])}
-        />
-        {(values.parking === 'incluida' || values.parking === 'cobro') && (
-          <NumberField label="Espacios de cochera (aprox.)" value={values.parkingSpots} onChange={set('parkingSpots')} error={errors.parkingSpots} />
-        )}
-      </Section>
-
-      <Section title="Gestión y temporadas">
-        <MultiChoiceField
-          label="¿Por dónde aceptan reservas?"
-          options={BOOKING_CHANNEL_OPTIONS}
-          value={values.bookingChannels}
-          onToggle={toggle('bookingChannels', CHANNEL_NOT_KNOWN)}
+          columns={3}
         />
         <ChoiceField
           label="¿Tiene sitio web propio?"
@@ -246,20 +189,7 @@ export function EstablishmentForm({ id }: { id?: string }) {
           options={WEBSITE_OPTIONS}
           value={values.website}
           onChange={(v) => set('website')(v as EstablishmentFormValues['website'])}
-        />
-        <MultiChoiceField
-          label="Herramientas para administrar el establecimiento"
-          options={TOOL_OPTIONS}
-          value={values.toolsUsed}
-          onToggle={toggle('toolsUsed', TOOL_NOT_KNOWN)}
-        />
-        {showToolsOther && <TextField label="¿Qué software u otra herramienta?" value={values.toolsOther} onChange={set('toolsOther')} />}
-        <MonthsField label="Meses de mayor demanda" months={MONTHS} value={values.peakMonths} onToggle={toggleMonth} />
-        <TextField
-          label="Nota sobre temporadas (opcional)"
-          value={values.seasonNote}
-          onChange={set('seasonNote')}
-          placeholder="Ej.: fiestas patronales, feriados largos"
+          columns={3}
         />
       </Section>
 

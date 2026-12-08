@@ -107,7 +107,6 @@ export function Establishments() {
                         <p className="text-muted">
                           {e.code}
                           {e.type && ` · ${e.type === 'otro' ? e.typeOther || 'Otro' : labelOf(TYPE_OPTIONS, e.type)}`}
-                          {e.roomCount !== undefined && ` · ${e.roomCount} hab.`}
                         </p>
                         <div className="flex flex-wrap gap-2">
                           <StatusBadge status={e.status} />

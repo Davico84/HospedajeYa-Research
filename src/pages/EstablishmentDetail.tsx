@@ -8,18 +8,7 @@ import { useToast } from '../components/Toast';
 import { navigate, paths } from '../hooks/useHashRoute';
 import { db } from '../db/database';
 import { deleteEstablishment, getEstablishment } from '../db/establishmentRepository';
-import {
-  BOOKING_CHANNEL_OPTIONS,
-  PARKING_OPTIONS,
-  RECEPTION_OPTIONS,
-  ROOM_TYPE_OPTIONS,
-  TOOL_OPTIONS,
-  TYPE_OPTIONS,
-  WEBSITE_OPTIONS,
-  labelOf,
-  labelsOf,
-  monthsLabel,
-} from '../catalog/establishment';
+import { PARKING_OPTIONS, TYPE_OPTIONS, WEBSITE_OPTIONS, labelOf, normalizeParking } from '../catalog/establishment';
 import { categoryLabel } from '../catalog/observation';
 import { formatCoords, googleMapsUrl } from '../utils/geo';
 import { formatDateTime, plural } from '../utils/format';
@@ -122,21 +111,8 @@ export function EstablishmentDetail({ id }: { id: string }) {
               </span>
             )}
           </Row>
-          <Row label="Habitaciones">{e.roomCount?.toString()}</Row>
-          <Row label="Tipos de habitaciones">
-            {e.roomTypes.length > 0 && withOther(labelsOf(ROOM_TYPE_OPTIONS, e.roomTypes), e.roomTypesOther)}
-          </Row>
-          <Row label="Trabajadores">{e.staffCount?.toString()}</Row>
-          <Row label="Recepción permanente">{labelOf(RECEPTION_OPTIONS, e.permanentReception)}</Row>
-          <Row label="Cochera">
-            {e.parking && `${labelOf(PARKING_OPTIONS, e.parking)}${e.parkingSpots !== undefined ? ` · ${e.parkingSpots} espacios` : ''}`}
-          </Row>
-          <Row label="Canales de reserva">{e.bookingChannels?.length > 0 && labelsOf(BOOKING_CHANNEL_OPTIONS, e.bookingChannels)}</Row>
+          <Row label="Cochera">{labelOf(PARKING_OPTIONS, normalizeParking(e.parking))}</Row>
           <Row label="Sitio web propio">{labelOf(WEBSITE_OPTIONS, e.website)}</Row>
-          <Row label="Herramientas">{e.toolsUsed.length > 0 && withOther(labelsOf(TOOL_OPTIONS, e.toolsUsed), e.toolsOther)}</Row>
-          <Row label="Meses de mayor demanda">
-            {e.peakMonths.length > 0 && withOther(monthsLabel(e.peakMonths), e.seasonNote)}
-          </Row>
           <Row label="Observaciones">{e.observations && <span className="whitespace-pre-line">{e.observations}</span>}</Row>
           <Row label="Registrado">{formatDateTime(e.createdAt)}</Row>
           <Row label="Última modificación">{formatDateTime(e.updatedAt)}</Row>

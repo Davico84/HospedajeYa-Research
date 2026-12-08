@@ -17,3 +17,15 @@ db.version(1).stores({
   observations: 'id, establishmentId, category, observedAt',
   drafts: 'key',
 });
+
+// v2 (ficha v4, 2026-12-08): la cochera pasa a Sí / No / No se pudo saber.
+db.version(2)
+  .stores({})
+  .upgrade((tx) =>
+    tx
+      .table('establishments')
+      .toCollection()
+      .modify((e: { parking?: string }) => {
+        if (e.parking === 'incluida' || e.parking === 'cobro') e.parking = 'si';
+      }),
+  );
