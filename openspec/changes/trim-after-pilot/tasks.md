@@ -31,4 +31,4 @@ Rama: `feat/recorte-piloto`. Revisión cerrada e implementada el 2026-12-08.
 - [x] 3.8 b7.2 y b7.4 en lenguaje de campo: "Cuando empieza el día, ¿qué es lo primero que revisa?"
 
 ## 4. Verificación
-- [ ] 4.1 Entrevista de prueba completa en el celular, medir duración (meta: ≤ 15 min)
+- [x] 4.1 Entrevista de prueba completa en el celular, medir duración (meta: ≤ 15 min): ENT-002, ≈12 min

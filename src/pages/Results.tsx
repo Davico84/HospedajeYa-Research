@@ -7,7 +7,8 @@ import { db } from '../db/database';
 import { INSTRUMENTS, INSTRUMENT_INFO } from '../catalog';
 import { PARKING_OPTIONS, TYPE_OPTIONS, WEBSITE_OPTIONS, normalizeParking } from '../catalog/establishment';
 import type { InstrumentDef } from '../catalog/types';
-import { completed, fieldDistribution, isClosed, openAnswers, questionStat } from '../services/statsService';
+import { completed, distribution, fieldDistribution, isClosed, openAnswers, questionStat } from '../services/statsService';
+import { CONTACT_RESULTS, REFUSAL_REASONS, contactResults } from '../catalog/visit';
 import type { Establishment, InstrumentId, Interview } from '../types/models';
 
 type View = 'resumen' | 'preguntas' | 'abiertas';
@@ -107,8 +108,8 @@ function fichaStats(establishments: Establishment[]) {
 
 export function Results() {
   const data = useLiveQuery(async () => {
-    const [establishments, interviews] = await Promise.all([db.establishments.toArray(), db.interviews.toArray()]);
-    return { establishments, interviews };
+    const [establishments, interviews, visits] = await Promise.all([db.establishments.toArray(), db.interviews.toArray(), db.visits.toArray()]);
+    return { establishments, interviews, visits };
   });
   const [view, setView] = useState<View>('resumen');
   const [source, setSource] = useState<Source>('B');
@@ -136,6 +137,10 @@ export function Results() {
   const estCode = (id: string) => codes.get(id) ?? 'Sin establecimiento';
   const total = done.B.length + done.C.length;
   const ficha = fichaStats(establishments);
+  const contact = contactResults(data.visits, data.interviews);
+  const contactDist = distribution(contact.map((c) => c.result), CONTACT_RESULTS, false);
+  const refusals = contact.filter((c) => c.result === 'no_participa' && c.reason).map((c) => c.reason!);
+  const reasonDist = distribution(refusals, REFUSAL_REASONS, false);
 
   const statOf = (id: InstrumentId, qid: string) => {
     const def = INSTRUMENTS[id];
@@ -162,6 +167,19 @@ export function Results() {
       </p>
 
       <Segmented label="Vista" options={VIEWS} value={view} onChange={setView} />
+
+      {view === 'resumen' && contact.length > 0 && (
+        <Section title="Contacto">
+          <StatShell title={`Resultado en ${contact.length} ${contact.length === 1 ? 'establecimiento contactado' : 'establecimientos contactados'}`} tag="Visitas y entrevistas">
+            <BarList dist={contactDist} />
+          </StatShell>
+          {refusals.length > 0 && (
+            <StatShell title="Motivos de rechazo" tag="Última visita de quienes no participan">
+              <BarList dist={reasonDist} sort />
+            </StatShell>
+          )}
+        </Section>
+      )}
 
       {view === 'resumen' &&
         SUMMARY.map((s) => (

@@ -1,6 +1,7 @@
 /** Modelo de datos de HospedaYa Research (ver openspec/changes/add-research-mvp/design.md §3). */
 
-export const SCHEMA_VERSION = 1;
+/** 2: el respaldo incluye las visitas (2026-12-08). */
+export const SCHEMA_VERSION = 2;
 
 /** Ubicación capturada con el GPS del dispositivo (funciona sin datos móviles). */
 export interface GeoPoint {
@@ -105,6 +106,26 @@ export interface Observation {
   updatedAt: string;
 }
 
+export type VisitOutcome = 'no_estaba' | 'volver' | 'no_participa';
+export type RefusalReason = 'no_da_info' | 'sin_tiempo' | 'desconfia' | 'tiene_sistema' | 'otro';
+
+/** Visita sin entrevista: el dueño no estaba, pidió volver o no quiso participar. */
+export interface Visit {
+  id: string;
+  establishmentId: string;
+  visitedAt: string;
+  outcome: VisitOutcome;
+  /** Solo cuando no quiere participar. */
+  reason?: RefusalReason;
+  reasonOther?: string;
+  /** Cuándo volver; no aplica si no quiere participar. */
+  returnAt?: string;
+  /** Sin nombres ni datos de huéspedes. */
+  note?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 /** Formulario sin guardar (ficha de establecimiento u observación), por clave. */
 export interface FormDraft {
   key: string;
@@ -119,4 +140,5 @@ export interface BackupFile {
   establishments: Establishment[];
   interviews: Interview[];
   observations: Observation[];
+  visits: Visit[];
 }

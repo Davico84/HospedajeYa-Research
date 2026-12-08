@@ -24,7 +24,7 @@ import { getLastBackup, markBackupDone } from '../utils/backupReminder';
 import { formatDateTime } from '../utils/format';
 
 const mb = (b?: number) => (b === undefined ? '?' : `${(b / 1024 / 1024).toFixed(1)} MB`);
-const KINDS: Kind[] = ['establishments', 'interviews', 'observations'];
+const KINDS: Kind[] = ['establishments', 'interviews', 'observations', 'visits'];
 const count = (kind: Kind, n: number) => `${n} ${KIND_LABEL[kind][n === 1 ? 0 : 1]}`;
 const SEP_KEY = 'hospedaya:csvSep';
 const CODES_KEY = 'hospedaya:csvCodes';
@@ -41,6 +41,7 @@ const CSV_FILES: { id: CsvFileId; label: string }[] = [
   { id: 'entrevistas-B', label: 'Entrevistas B' },
   { id: 'entrevistas-C', label: 'Entrevistas C' },
   { id: 'observaciones', label: 'Observaciones' },
+  { id: 'visitas', label: 'Visitas' },
   { id: 'respuestas-abiertas', label: 'Respuestas abiertas' },
 ];
 
@@ -50,6 +51,7 @@ export function Backup() {
     establishments: await db.establishments.count(),
     interviews: await db.interviews.count(),
     observations: await db.observations.count(),
+    visits: await db.visits.count(),
     B: await db.interviews.where('instrument').equals('B').count(),
     C: await db.interviews.where('instrument').equals('C').count(),
   }));
@@ -83,7 +85,7 @@ export function Backup() {
     }
   };
 
-  const empty = !totals || totals.establishments + totals.interviews + totals.observations === 0;
+  const empty = !totals || totals.establishments + totals.interviews + totals.observations + totals.visits === 0;
 
   const onJson = () =>
     run(async () => {
@@ -101,7 +103,7 @@ export function Backup() {
   const onCsvZip = () =>
     run(async () => {
       await exportCsvZip(csvOptions());
-      toast('ZIP con los 5 CSV descargado');
+      toast('ZIP con los 6 CSV descargado');
     });
   const onCsv = (id: CsvFileId) =>
     run(async () => {
@@ -109,7 +111,7 @@ export function Backup() {
       toast(`CSV descargado (${f.rows} ${f.rows === 1 ? 'fila' : 'filas'})`);
     });
   const fileCount = (id: CsvFileId) =>
-    totals && { establecimientos: totals.establishments, 'entrevistas-B': totals.B, 'entrevistas-C': totals.C, observaciones: totals.observations }[id as string];
+    totals && { establecimientos: totals.establishments, 'entrevistas-B': totals.B, 'entrevistas-C': totals.C, observaciones: totals.observations, visitas: totals.visits }[id as string];
 
   const onFile = (file: File | undefined) =>
     run(async () => {
@@ -129,7 +131,7 @@ export function Backup() {
       const r = await applyImport(analysis, mode);
       setConfirmImport(false);
       setAnalysis(null);
-      const n = r.establishments + r.interviews + r.observations;
+      const n = r.establishments + r.interviews + r.observations + r.visits;
       toast(
         n === 0
           ? 'No había registros nuevos que importar'
@@ -180,7 +182,7 @@ export function Backup() {
           onChange={(v) => v && setSep(v as CsvSeparator)}
         />
         <Button icon={FileArchive} block large onClick={() => void onCsvZip()} disabled={busy || empty}>
-          Descargar los 5 CSV (ZIP)
+          Descargar los 6 CSV (ZIP)
         </Button>
         <div className="flex flex-col gap-2">
           <p className="font-semibold">O un archivo a la vez:</p>
