@@ -214,3 +214,8 @@ Mismo criterio que en B; se quita lo que en B ya se quitó. Aún sin entrevistas
   Excel, Calendario, Software u Otro; texto "¿en qué momento las pasan a su registro?". La sugerencia
   "Reservas que se pierden" sale de b2.1 solo chat o memoria (se mantiene b2.10 = solo_chat para
   entrevistas viejas). Mismo id: el tipo no cambia y el valor viejo se sigue importando.
+
+## Ajuste de texto (b4.9, 2026-12-08)
+- "Partiendo de su precio normal, ¿lo negocian con el cliente?" costaba formularla en campo. Pasa a
+  "Si un cliente le pide una rebaja, ¿se la hacen?" (No, el precio es fijo · A veces · Casi siempre)
+  con ejemplos en la ayuda. Mismos valores de opción: no cambia la versión del catálogo.

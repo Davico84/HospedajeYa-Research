@@ -85,7 +85,7 @@ canales de reserva (repite b2.2), a9 herramientas (repite b2.1), a10 meses de ma
 ### Bloque 4. Tarifas
 | id | Pregunta | Tipo / regla |
 |---|---|---|
-| b4.9 | Partiendo de su precio normal, ¿lo negocian con el cliente? | única: No, siempre se cobra el precio normal · A veces dan rebaja · Casi siempre se negocia *(v4, reemplaza b4.1 y b4.2)* |
+| b4.9 | Si un cliente le pide una rebaja, ¿se la hacen? | única: No, el precio es fijo · A veces · Casi siempre. Ayuda: «Me quedo 3 noches, ¿me lo deja a 50?» *(v4, reemplaza b4.1 y b4.2; texto simplificado sin cambiar opciones)* |
 | b4.10 | ¿Suben los precios en verano? | sí/no *(v4, reemplaza la matriz b4.3)* |
 | b4.4 | Si el cliente pide rebaja, ¿quién puede dársela? | múltiple: Solo el propietario · Administrador · Recepcionista · Cualquiera — `si: b4.9 ≠ No` |
 | b4.8 | ¿Le ha pasado que una habitación se cobró a un precio distinto del que debía? | frecuencia + nota "cómo se enteró" |
