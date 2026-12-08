@@ -151,7 +151,7 @@ prueba.
 - b9.1\* (problemas que mencionó) **sale de B9** y pasa a un bloque nuevo **"Cierre del
   entrevistador"**, después de B9, que se llena cuando el dueño ya se fue. La app lo **precarga** a
   partir de las respuestas; el entrevistador solo revisa y corrige:
-  · b2.5 ocurrió → Dobles reservas · b2.10 = "Quedan solo en el chat" → Reservas que se pierden
+  · b2.5 ocurrió → Dobles reservas · b2.10 = "Quedan solo en el chat" (desde v6: b2.1 solo chat o memoria) → Reservas que se pierden
   · b4.8 ocurrió → Tarifas no respetadas · b5.11 ocurrió → Consumos o saldos sin cobrar
   · b6.7 ocurrió → Diferencias de caja · b7.1 = Ocupación o libres → No saber rápido qué está disponible
   · b7.1 = otra opción de b7.2 → Falta de reportes.
@@ -204,3 +204,13 @@ Mismo criterio que en B; se quita lo que en B ya se quitó. Aún sin entrevistas
   impresa · Excel · Software · +Otro. Justo después de b2.1 sonaba a repetir la pregunta; lo que
   decide el MVP es si llevan uno o dos registros (si son dos, el sistema debe convertir la reserva en
   registro de llegada sin volver a escribir). Id nuevo porque cambian las opciones.
+
+## Ajuste posterior (B v6, 2026-12-08)
+- b2.10 se pisaba con b2.1: "Quedan solo en el chat" es lo mismo que b2.1 = Chat de WhatsApp, y
+  preguntar cuándo anotan no tiene sentido si responden "de memoria". Lo que aporta b2.10 es el
+  momento (de inmediato, al final del día, al llegar): las horas en que la reserva no está escrita
+  son la ventana de la doble reserva.
+- Cambios: sale la opción "Quedan solo en el chat"; b2.10 solo aparece si b2.1 incluye Cuaderno,
+  Excel, Calendario, Software u Otro; texto "¿en qué momento las pasan a su registro?". La sugerencia
+  "Reservas que se pierden" sale de b2.1 solo chat o memoria (se mantiene b2.10 = solo_chat para
+  entrevistas viejas). Mismo id: el tipo no cambia y el valor viejo se sigue importando.

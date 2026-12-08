@@ -1,7 +1,10 @@
 # Catálogo de preguntas y reglas condicionales
 
-Versión vigente: **Ficha v4 · B v5 · C v4**. Las entrevistas guardan la versión con la que se completaron.
+Versión vigente: **Ficha v4 · B v6 · C v4**. Las entrevistas guardan la versión con la que se completaron.
 
+- **B v6 (2026-12-08):** b2.10 deja de repetir a b2.1. Sale "Quedan solo en el chat" (ya es
+  "Chat de WhatsApp" en b2.1) y la pregunta solo aparece si en b2.1 hay un registro real al que
+  pasar la reserva. Si b2.1 es solo chat o memoria, el cierre sugiere "Reservas que se pierden".
 - **B v5 (2026-12-08):** b2.18 reemplaza a b2.16. Preguntar dónde registran la llegada justo
   después de dónde anotan las reservas sonaba repetido; ahora pregunta si es el mismo lugar o uno
   aparte, que es lo que decide si el MVP convierte la reserva en registro de llegada.
@@ -67,7 +70,7 @@ canales de reserva (repite b2.2), a9 herramientas (repite b2.1), a10 meses de ma
 | b2.2\* | ¿Por dónde les llegan las reservas? | múltiple: Llamada · WhatsApp · Presencial · Booking/Airbnb · Facebook · +Otro |
 | b2.3 | ¿Cómo saben qué habitaciones están libres? | única: DISPON |
 | b2.5 | ¿Les ha pasado que dieron la misma habitación a dos clientes? | frecuencia: FREC |
-| b2.10 | Las reservas que llegan por WhatsApp o llamada, ¿cuándo las anotan? | única: De inmediato · Al final del día · Cuando llega el huésped · Quedan solo en el chat · +Otro — `si: b2.2 ∋ Llamada o WhatsApp` |
+| b2.10 | Las reservas que llegan por WhatsApp o llamada, ¿en qué momento las pasan a su registro? | única: De inmediato · Al final del día · Cuando llega el huésped · +Otro — `si: b2.2 ∋ Llamada o WhatsApp y b2.1 ∋ Cuaderno, Excel, Calendario, Software u Otro` *(v6: sale "Quedan solo en el chat")* |
 | b2.18 | Cuando llega el huésped, ¿lo anotan en el mismo lugar que las reservas o en otro? | única: En el mismo lugar que las reservas · En un libro o cuaderno de registro aparte · Ficha impresa · Excel · Software · +Otro *(v5, reemplaza b2.16 de v4: cuando no hay recepcionista, C no se hace)* |
 | b2.17 | ¿Qué datos le piden al huésped? | múltiple: Nombre · Documento de identidad · Teléfono · Procedencia · Placa del vehículo · +Otro *(v4, = c4; solo qué se pide, nunca el dato)* |
 | b2.13 | ¿Qué sistema usan? | texto — `si: b2.1 ∋ Software` |
@@ -140,7 +143,7 @@ La pestaña se habilita después de recorrer los bloques 1–8 (o al retomar una
 ### Cierre del entrevistador (sin el entrevistado)
 | id | Pregunta | Tipo / regla |
 |---|---|---|
-| b9.1\* | Problemas que el entrevistado mencionó | múltiple: PROBLEMAS. Se precarga al abrir el bloque: b2.5 ocurrió → Dobles reservas · b2.10 = Quedan solo en el chat → Reservas que se pierden · b4.8 ocurrió → Tarifas no respetadas · b5.11 ocurrió → Consumos o saldos sin cobrar · b6.7 ocurrió → Diferencias de caja · b7.4 = Ocupación → No saber qué está disponible · b7.4 = Limpieza → Coordinación con limpieza · b7.4 = otra → Falta de reportes ("ocurrió" = ni Nunca ni No sabe) |
+| b9.1\* | Problemas que el entrevistado mencionó | múltiple: PROBLEMAS. Se precarga al abrir el bloque: b2.5 ocurrió → Dobles reservas · b2.1 solo Chat de WhatsApp o De memoria (o b2.10 = Quedan solo en el chat, v5 o anterior) → Reservas que se pierden · b4.8 ocurrió → Tarifas no respetadas · b5.11 ocurrió → Consumos o saldos sin cobrar · b6.7 ocurrió → Diferencias de caja · b7.4 = Ocupación → No saber qué está disponible · b7.4 = Limpieza → Coordinación con limpieza · b7.4 = otra → Falta de reportes ("ocurrió" = ni Nunca ni No sabe) |
 
 Quitadas en v4: b1.2, b1.4, b2.4, b2.6–b2.9, b2.11, b2.12, b2.14, b3.1–b3.4, b3.6–b3.8, b4.1–b4.3,
 b4.5–b4.7, b5.3–b5.5, b5.7, b5.9, b5.10, b6.2–b6.4, b6.6, b6.8, b7.1, b8.3, b8.7, b9.5, b9.6, b9.10.
