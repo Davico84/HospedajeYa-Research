@@ -163,8 +163,9 @@ export const instrumentB: InstrumentDef = {
         {
           id: 'b4.9',
           type: 'single',
-          label: 'Partiendo de su precio normal, ¿lo negocian con el cliente?',
-          options: [o('no', 'No, siempre se cobra el precio normal'), o('a_veces', 'A veces dan rebaja'), o('casi_siempre', 'Casi siempre se negocia')],
+          label: 'Si un cliente le pide una rebaja, ¿se la hacen?',
+          help: 'Ej.: «Me quedo 3 noches, ¿me lo deja a 50?» o «Somos 4, ¿cuánto me hace?»',
+          options: [o('no', 'No, el precio es fijo'), o('a_veces', 'A veces'), o('casi_siempre', 'Casi siempre')],
         },
         { id: 'b4.10', type: 'yesno', label: '¿Suben los precios en verano?' },
         {
